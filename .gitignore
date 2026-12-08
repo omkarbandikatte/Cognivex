@@ -1,1 +1,63 @@
 CLAUDE.md
+
+# --- Private learning records (personal assessment detail; never commit) ---
+private/
+
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+*.secret.*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.python-version.local
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# --- Data, models and experiment artifacts (tracked via DVC/MLflow, not Git) ---
+data/raw/
+data/interim/
+data/processed/
+data/external/
+models/
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+mlruns/
+mlartifacts/
+wandb/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# --- Infrastructure state ---
+*.tfstate
+*.tfstate.*
+.terraform/
