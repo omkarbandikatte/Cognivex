@@ -13,18 +13,18 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | Field | Value |
 |---|---|
 | Current phase | 00 — Orientation, tooling and diagnostic |
-| Current step | 0.4 Diagnostic assessment (not yet started) |
-| Current branch | `docs/initial-project-setup` → merged to `main` after review |
-| Next eligible step | Run the diagnostic, one question at a time |
+| Current step | 0.2 Git and GitHub fundamentals (next) |
+| Current branch | `main` (docs PRs merged); no learning branch open |
+| Next eligible step | Teach module 0.2 (Git fundamentals: commits, branches, remotes, conflicts), then 0.3 workspace setup |
 
 ## Phase 00
 
 | ID | Submodule | Status | Notes |
 |---|---|---|---|
-| 0.1 | Project documentation and workflow | Production Implementation | Docs created; walkthrough given at setup |
-| 0.2 | Git and GitHub fundamentals | Not Started | Assessed during the diagnostic and the first feature PR |
+| 0.1 | Project documentation and workflow | Mastered (non-learning documentation task) | Docs merged in PR #1 |
+| 0.2 | Git and GitHub fundamentals | Not Started | Diagnostic found gaps (G13); taught next |
 | 0.3 | Shell and environment management | Not Started | `chore/python-workspace-setup` |
-| 0.4 | Diagnostic assessment | Not Started | |
+| 0.4 | Diagnostic assessment | Mastered (complete) | Completed 2026-12-12; see KNOWLEDGE_GAPS |
 
 ## Phases 01–16
 
@@ -54,3 +54,11 @@ Per-submodule rows are added when each phase starts.
 | Module | Date | Confirmed by learner | Gate evidence |
 |---|---|---|---|
 | — | — | — | — |
+
+## Plan adjustments from the diagnostic
+
+- No Phase 01 submodule is skipped. All foundations are taught in full.
+- Maths (1.8–1.13) starts from intuition and worked numeric examples before formal notation.
+- Extra practice and reassessment in 1.1 (object model), 1.5 (NumPy), 1.7 (SQL), 3.1/3.3 (evaluation).
+- Every exercise requires written reasoning, not just final answers (G14).
+- Module 0.2 (Git) is taught before the workspace setup branch.
