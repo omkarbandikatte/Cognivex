@@ -60,7 +60,7 @@ picture of your current knowledge.
 | ID | Submodule | Outcomes |
 |---|---|---|
 | 0.1 [Core] | Project documentation and workflow | Explain the learning cycle, mastery gate and Git workflow. Navigate the docs. |
-| 0.2 [Core] | Git and GitHub fundamentals | Explain commits, branches, remotes and fast-forward vs merge commits. Create a branch, commit, push, open a PR and resolve a simple conflict without help. |
+| 0.2 [Core] | Git and GitHub fundamentals (practical, interview-level) | Use the daily loop (clone, status, add, commit, push, pull); branch, switch and merge, explaining fast-forward vs merge commit; read conflict markers and resolve a conflict in an editor; use stash, log and diff; open a PR, respond to review and maintain .gitignore. Internals are out of scope. |
 | 0.3 [Core] | Shell and environment management | Use zsh, PATH and environment variables. Create a reproducible Python env with `uv` (lockfile). Explain why system Python is not used. |
 | 0.4 [Core] | Diagnostic assessment | Complete the diagnostic. Gaps are recorded and the Phase 01 emphasis is adjusted. |
 

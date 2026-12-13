@@ -18,7 +18,7 @@ question, at which point it becomes **Resolved**. Topic-level only (public-safe)
 | G10 | 2026-12-12 | 5.3, 8.x | Embedding theory; RAG pipeline completeness (parsing, prompt assembly, citations, permissions) | Medium | Open | — | — |
 | G11 | 2026-12-12 | 11.x, 14.2 | Agent loop mechanics; indirect prompt injection; defence in depth | Medium | Open | — | — |
 | G12 | 2026-12-12 | 13.x | MLOps: serving, versioning, drift, reproducibility records, pickle security | Medium | Open | — | — |
-| G13 | 2026-12-12 | 0.2 | Git internals: commits as snapshots, branches as pointers, local vs remote, conflict resolution | Medium | Open | — | — |
+| G13 | 2026-12-12 | 0.2 | Practical Git: conflict causes (same lines) and full resolution steps; fast-forward vs merge-commit wording; stash/log/diff; PRs/review/.gitignore (deferred, just-in-time) | Medium | Partially resolved | Abort/branch-delete reassessed correct (2026-12-14) | Final 0.2 check |
 | G14 | 2026-12-09 | all | Habit: showing working and reasoning, not just final answers | Medium | Open | Improving | — |
 
 **Severity:** High (blocks the current module) · Medium (needed later in the phase) · Low (depth).
