@@ -13,16 +13,16 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | Field | Value |
 |---|---|
 | Current phase | 00 — Orientation, tooling and diagnostic |
-| Current step | 0.2 Git and GitHub fundamentals (next) |
+| Current step | 0.3 Python workspace setup (next) |
 | Current branch | `main` (docs PRs merged); no learning branch open |
-| Next eligible step | Teach module 0.2 (Git fundamentals: commits, branches, remotes, conflicts), then 0.3 workspace setup |
+| Next eligible step | 0.3 on `chore/python-workspace-setup`, then Phase 01 (1.1) |
 
 ## Phase 00
 
 | ID | Submodule | Status | Notes |
 |---|---|---|---|
 | 0.1 | Project documentation and workflow | Mastered (non-learning documentation task) | Docs merged in PR #1 |
-| 0.2 | Git and GitHub fundamentals | Not Started | Diagnostic found gaps (G13); taught next |
+| 0.2 | Git and GitHub fundamentals | Requires Revision (deferred) | Daily loop, branching/merging and conflicts practised hands-on. Stash/log/diff and PR/review/.gitignore deferred by learner decision: taught just-in-time when a real task needs them, final 0.2 check before the end of Phase 01. Not mastered. |
 | 0.3 | Shell and environment management | Not Started | `chore/python-workspace-setup` |
 | 0.4 | Diagnostic assessment | Mastered (complete) | Completed 2026-12-12; see KNOWLEDGE_GAPS |
 
@@ -61,4 +61,4 @@ Per-submodule rows are added when each phase starts.
 - Maths (1.8–1.13) starts from intuition and worked numeric examples before formal notation.
 - Extra practice and reassessment in 1.1 (object model), 1.5 (NumPy), 1.7 (SQL), 3.1/3.3 (evaluation).
 - Every exercise requires written reasoning, not just final answers (G14).
-- Module 0.2 (Git) is taught before the workspace setup branch.
+- Module 0.2 (Git) is scoped to practical, interview-level use (no internals). After daily loop, branching/merging and conflicts, the learner chose to defer the rest (stash/log/diff, PRs/review/.gitignore) to just-in-time teaching during real tasks, with a final 0.2 check later (2026-12-14).
