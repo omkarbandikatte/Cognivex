@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check docs docs-serve
+.PHONY: install lint format typecheck test check docs docs-serve migrate seed api
 
 install:        ## Create .venv from uv.lock (exact versions)
 	uv sync --all-groups
@@ -12,7 +12,7 @@ format:         ## Auto-fix lint issues and format
 	uv run ruff format .
 
 typecheck:      ## Static type checking
-	uv run mypy packages
+	uv run mypy packages apps
 
 test:           ## Run the test suite
 	uv run pytest
@@ -24,3 +24,12 @@ docs:           ## Build the study site into ./site
 
 docs-serve:     ## Preview the study site at http://127.0.0.1:8000
 	uv run --group docs mkdocs serve
+
+migrate:        ## Apply database migrations (uses COGNIVEX_DATABASE_URL)
+	cd apps/api && uv run alembic upgrade head
+
+seed:           ## Load deterministic demo tenants; prints API keys once
+	uv run cognivex seed
+
+api:            ## Run the API with auto-reload at http://127.0.0.1:8000/docs
+	uv run uvicorn cognivex_api.main:app --reload

@@ -1,0 +1,53 @@
+"""Application factory.
+
+`create_app(settings)` builds a fresh app with its own engine, which is what tests use to get an
+isolated in-memory database. `app` is the default instance for `uvicorn cognivex_api.main:app`.
+"""
+
+import logging
+
+from fastapi import FastAPI, Response
+from sqlalchemy import text
+
+from cognivex_api import models  # noqa: F401  (registers tables)
+from cognivex_api.core.config import Settings, get_settings
+from cognivex_api.core.db import make_engine, make_session_factory
+from cognivex_api.core.logging import configure_logging, request_context_middleware
+from cognivex_api.modules.insights.api import router as insights_router
+
+log = logging.getLogger(__name__)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings.log_level, settings.log_json)
+    engine = make_engine(settings.database_url)
+
+    app = FastAPI(title="Cognivex API", version="0.1.0")
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = make_session_factory(engine)
+    app.middleware("http")(request_context_middleware)
+
+    @app.get("/health", tags=["ops"])
+    def health() -> dict[str, str]:
+        """Liveness: the process is up. Doesn't touch dependencies."""
+        return {"status": "ok"}
+
+    @app.get("/ready", tags=["ops"])
+    def ready(response: Response) -> dict[str, str]:
+        """Readiness: can we serve traffic? Checks the database."""
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+        except Exception:
+            log.exception("readiness check failed")
+            response.status_code = 503
+            return {"status": "unavailable"}
+        return {"status": "ready"}
+
+    app.include_router(insights_router)
+    return app
+
+
+app = create_app()

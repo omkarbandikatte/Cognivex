@@ -62,3 +62,5 @@ wandb/
 *.tfstate.*
 .terraform/
 site/
+*.db
+*.db-journal
