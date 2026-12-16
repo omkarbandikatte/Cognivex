@@ -11,9 +11,17 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init-db", help="create tables directly (dev only; prefer alembic upgrade)")
     sub.add_parser("seed", help="load deterministic demo tenants and print their API keys")
+    sub.add_parser("stream-demo", help="simulate an order stream and print detected anomalies")
     args = parser.parse_args()
 
     from cognivex_api import models  # noqa: F401
+
+    if args.cmd == "stream-demo":
+        from cognivex_api.modules.ingestion.stream import detect, simulate_stream
+
+        for alert in detect(simulate_stream()):
+            print(alert)
+        return
 
     engine = make_engine(get_settings().database_url)
     if args.cmd == "init-db":

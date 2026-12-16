@@ -6,7 +6,7 @@ Every table carries `tenant_id`; every query filters on it.
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, Index, Numeric, String
+from sqlalchemy import Date, ForeignKey, Index, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from cognivex_api.core.db import Base
@@ -36,13 +36,19 @@ class Product(Base):
 
 class Order(Base):
     __tablename__ = "orders"
-    __table_args__ = (Index("ix_orders_tenant_date", "tenant_id", "order_date"),)
+    __table_args__ = (
+        Index("ix_orders_tenant_date", "tenant_id", "order_date"),
+        # Idempotent ingestion: the same source order can't be loaded twice per tenant.
+        UniqueConstraint("tenant_id", "external_ref", name="uq_orders_tenant_external_ref"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"))
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
     order_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default="completed")
+    external_ref: Mapped[str | None] = mapped_column(String(100))
+    notes: Mapped[str | None] = mapped_column(Text)
     lines: Mapped[list["OrderLine"]] = relationship(back_populates="order")
 
 
