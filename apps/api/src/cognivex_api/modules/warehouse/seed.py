@@ -80,18 +80,39 @@ def seed_tenant(
     session.add_all([*products, *customers])
     session.flush()
 
+    # Behaviour that the Phase 03 models must discover:
+    # * each customer has a buying propensity (enterprise buys most often);
+    # * ~25% of customers churn at a random month and never order again;
+    # * customers favour a "home" category, which gives the recommender co-purchase signal;
+    # * two incident days get a burst of orders (for daily-revenue anomaly detection).
+    seg_weight = {"enterprise": 3.0, "mid-market": 1.5, "smb": 1.0}
+    propensity = [seg_weight[c.segment] * rng.uniform(0.5, 1.5) for c in customers]
+    churn_month = [rng.randint(6, months - 3) if rng.random() < 0.25 else None for c in customers]
+    home_cat = [rng.choice(list(CATEGORIES)) for _ in customers]
+    by_cat: dict[str, list[Product]] = {}
+    for p in products:
+        by_cat.setdefault(p.category, []).append(p)
+    incident_days = [(start.year, start.month + 4, 14), (start.year + 1, 3, 9)]
+
     for m in range(months):
         year, month = start.year + (start.month - 1 + m) // 12, (start.month - 1 + m) % 12 + 1
         seasonal = 1.0 + 0.15 * math.sin(2 * math.pi * (month - 3) / 12)
         n_orders = max(1, round(orders_per_month * (1 + growth) ** m * seasonal))
-        for _ in range(n_orders):
+        active = [i for i, cm in enumerate(churn_month) if cm is None or m < cm]
+        weights = [propensity[i] for i in active]
+        days = [rng.randint(1, 28) for _ in range(n_orders)]
+        days += [d for (y_, m_, d) in incident_days if (y_, m_) == (year, month)] * 25
+        for day in days:
+            ci = rng.choices(active, weights=weights)[0]
             order = Order(
                 tenant_id=tenant.id,
-                customer_id=rng.choice(customers).id,
-                order_date=date(year, month, rng.randint(1, 28)),
+                customer_id=customers[ci].id,
+                order_date=date(year, month, day),
             )
             session.add(order)
-            for product in rng.sample(products, k=rng.randint(1, 3)):
+            favoured = by_cat.get(home_cat[ci]) or products
+            pool = favoured if rng.random() < 0.8 else products
+            for product in rng.sample(pool, k=min(len(pool), rng.randint(1, 3))):
                 order.lines.append(
                     OrderLine(
                         tenant_id=tenant.id,

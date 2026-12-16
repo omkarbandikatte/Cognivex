@@ -10,8 +10,16 @@ from cognivex_api.modules.warehouse.seed import SeededTenant, seed_demo
 
 
 @pytest.fixture(scope="session")
-def app_and_tenants() -> Iterator[tuple[TestClient, dict[str, SeededTenant]]]:
-    app = create_app(Settings(env="test", database_url="sqlite:///:memory:", log_json=False))
+def app_and_tenants(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[tuple[TestClient, dict[str, SeededTenant]]]:
+    settings = Settings(
+        env="test",
+        database_url="sqlite:///:memory:",
+        log_json=False,
+        model_dir=str(tmp_path_factory.mktemp("models")),
+    )
+    app = create_app(settings)
     Base.metadata.create_all(app.state.engine)
     with app.state.session_factory() as session:
         tenants = {t.slug: t for t in seed_demo(session)}
@@ -20,12 +28,12 @@ def app_and_tenants() -> Iterator[tuple[TestClient, dict[str, SeededTenant]]]:
         yield client, tenants
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def client(app_and_tenants: tuple[TestClient, dict[str, SeededTenant]]) -> TestClient:
     return app_and_tenants[0]
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def tenants(
     app_and_tenants: tuple[TestClient, dict[str, SeededTenant]],
 ) -> dict[str, SeededTenant]:
