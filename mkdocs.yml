@@ -1,0 +1,64 @@
+site_name: Cognivex Study Guide
+site_description: Learn AI engineering from the Cognivex codebase, phase by phase.
+repo_url: https://github.com/omkarbandikatte/Cognivex
+repo_name: omkarbandikatte/Cognivex
+docs_dir: docs
+exclude_docs: |
+  SESSION_HANDOVER.md
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/brightness-4, name: Light mode }
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex: { generic: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: study/index.md
+  - Study notes:
+      - "Phase 00 · Workspace": study/phase-00-workspace.md
+  - Project:
+      - Overview: PROJECT_OVERVIEW.md
+      - Architecture: ARCHITECTURE.md
+      - System design: SYSTEM_DESIGN.md
+      - Tech stack: TECH_STACK.md
+      - Folder structure: FOLDER_STRUCTURE.md
+      - Roadmap: DEVELOPMENT_ROADMAP.md
+      - Security: SECURITY.md
+      - Testing strategy: TESTING_STRATEGY.md
+      - Azure deployment: AZURE_DEPLOYMENT.md
+      - Git workflow: GIT_WORKFLOW.md
+  - Curriculum:
+      - Curriculum: AI_ENGINEERING_CURRICULUM.md
+      - Acceptance criteria: MODULE_ACCEPTANCE_CRITERIA.md
+      - Milestones: LEARNING_MILESTONES.md
+      - Interview questions: INTERVIEW_QUESTION_BANK.md
+      - Revision notes: REVISION_NOTES.md
+  - Progress:
+      - Learning progress: LEARNING_PROGRESS.md
+      - Assessment history: ASSESSMENT_HISTORY.md
+      - Knowledge gaps: KNOWLEDGE_GAPS.md

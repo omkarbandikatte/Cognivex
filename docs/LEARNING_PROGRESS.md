@@ -23,7 +23,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 |---|---|---|---|
 | 0.1 | Project documentation and workflow | Mastered (non-learning documentation task) | Docs merged in PR #1 |
 | 0.2 | Git and GitHub fundamentals | Requires Revision (deferred) | Daily loop, branching/merging and conflicts practised hands-on. Stash/log/diff and PR/review/.gitignore deferred by learner decision: taught just-in-time when a real task needs them, final 0.2 check before the end of Phase 01. Not mastered. |
-| 0.3 | Shell and environment management | Not Started | `chore/python-workspace-setup` |
+| 0.3 | Shell and environment management | Practical Exercises (built) | Learner created the branch, pinned Python, added dev tools; venv/lock-file reasoning reassessed correct; PATH mechanism still partial. Workspace, CI and study site built. |
 | 0.4 | Diagnostic assessment | Mastered (complete) | Completed 2026-12-12; see KNOWLEDGE_GAPS |
 
 ## Phases 01–16
@@ -48,6 +48,14 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | 16 | Capstone and comprehensive examination | Not Started |
 
 Per-submodule rows are added when each phase starts.
+
+## Build mode (from 2026-12-16)
+
+The learner chose to have the whole platform **built first and studied afterwards**. Each phase
+is built on its own branch, tested and merged, with study notes in `docs/study/` (also published
+as the study site). Statuses for built-but-unstudied phases read **"Built — not yet studied"**.
+That's a build status, not a learning status: no module becomes Mastered until the learner passes
+its assessment.
 
 ## Readiness confirmations
 

@@ -1,0 +1,36 @@
+# Cognivex Study Guide
+
+Cognivex is an enterprise AI intelligence platform for a fictional manufacturer,
+**Helio Components Ltd.** It is also a complete AI-engineering curriculum: every phase adds a
+working feature to the platform, and every feature is built from first principles before the
+production library version is used.
+
+!!! info "How these notes were produced"
+    The codebase was built ahead of study, phase by phase. These notes are the study path through
+    it. Each phase page explains the intuition, the maths, the code you should read (with file
+    paths), how to run it, and interview questions to test yourself. Nothing here is marked
+    "mastered": mastery is demonstrated, not assumed.
+
+## How to study a phase
+
+1. Read the phase page top to bottom once, without the code.
+2. Open each file listed under **Code tour** and read it next to the notes.
+3. Run the commands under **Run it** and predict each output before you press Enter.
+4. Close the notes and re-implement one scratch function yourself, then run its tests.
+5. Answer the **Interview questions** out loud, including the "because".
+
+## Getting started
+
+```bash
+git clone https://github.com/omkarbandikatte/Cognivex.git
+cd Cognivex
+make install     # uv sync: exact environment from uv.lock
+make check       # lint + type check + tests
+make docs-serve  # this site, locally
+```
+
+## Phases
+
+| Phase | Topic | Notes |
+|---|---|---|
+| 00 | Workspace, Git, environments | [Phase 00](phase-00-workspace.md) |
