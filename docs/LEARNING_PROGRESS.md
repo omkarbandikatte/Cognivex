@@ -30,7 +30,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 
 | Phase | Title | Status |
 |---|---|---|
-| 01 | Programming, data and mathematical foundations (1.1–1.15) | Not Started |
+| 01 | Programming, data and mathematical foundations (1.1–1.15) | Built — not yet studied |
 | 02 | Data engineering (2.1–2.8) | Not Started |
 | 03 | Classical machine learning (3.1–3.15) | Not Started |
 | 04 | Deep learning (4.1–4.13) | Not Started |
