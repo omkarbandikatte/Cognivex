@@ -41,6 +41,7 @@ nav:
   - Home: study/index.md
   - Study notes:
       - "Phase 00 · Workspace": study/phase-00-workspace.md
+      - "Phase 01 · Foundations": study/phase-01-foundations.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md

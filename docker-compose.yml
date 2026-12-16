@@ -1,0 +1,27 @@
+# Local stack: PostgreSQL 16 with pgvector + the API.
+#   docker compose up -d db          # database only (run the API with `make api`)
+#   docker compose up --build        # everything
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: cognivex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cognivex-local-only}
+      POSTGRES_DB: cognivex
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cognivex"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    environment:
+      COGNIVEX_DATABASE_URL: postgresql+psycopg://cognivex:${POSTGRES_PASSWORD:-cognivex-local-only}@db:5432/cognivex
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
