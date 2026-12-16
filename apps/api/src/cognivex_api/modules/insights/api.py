@@ -45,3 +45,129 @@ def get_revenue_trend(
         r_squared=trend.r_squared,
         next_month_forecast=trend.next_month_forecast,
     )
+
+
+# ---------------------------------------------------------------- Phase 03: ML insights
+from typing import Any  # noqa: E402
+
+from fastapi import Request, status  # noqa: E402
+
+from cognivex_api.core.model_store import ModelNotFoundError, ModelStore  # noqa: E402
+from cognivex_api.modules.insights import analytics, churn  # noqa: E402
+
+
+def get_model_store(request: Request) -> ModelStore:
+    store: ModelStore = request.app.state.model_store
+    return store
+
+
+StoreDep = Annotated[ModelStore, Depends(get_model_store)]
+Analyst = Annotated[Principal, Depends(require_role(Role.ANALYST))]
+
+
+class TrainOut(BaseModel):
+    model: str
+    version: str
+    meta: dict[str, Any]
+
+
+class ChurnScore(BaseModel):
+    customer_id: int
+    segment: str
+    churn_probability: float
+    recency_days: int
+    orders_last_90d: int
+
+
+class ChurnScoresOut(BaseModel):
+    model_version: str
+    algorithm: str
+    as_of: date
+    customers: list[ChurnScore]
+
+
+@router.post("/churn/train", response_model=TrainOut, status_code=status.HTTP_201_CREATED)
+def train_churn_model(
+    session: SessionDep,
+    store: StoreDep,
+    principal: Annotated[Principal, Depends(require_role(Role.ADMIN))],
+) -> TrainOut:
+    try:
+        model, meta = churn.train_churn(session, principal.tenant_id)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    version = store.save(principal.tenant_id, churn.MODEL_NAME, model, meta)
+    record(session, principal, "insights.churn.train", f"model:churn:{version}")
+    return TrainOut(model=churn.MODEL_NAME, version=version, meta=meta)
+
+
+@router.get("/churn/scores", response_model=ChurnScoresOut)
+def churn_scores(
+    session: SessionDep,
+    store: StoreDep,
+    principal: Analyst,
+    as_of: Annotated[date | None, Query()] = None,
+    top: Annotated[int, Query(ge=1, le=500)] = 20,
+) -> ChurnScoresOut:
+    try:
+        stored = store.load(principal.tenant_id, churn.MODEL_NAME)
+    except ModelNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    when = as_of or date.today()
+    df = churn.score_customers(stored.model, session, principal.tenant_id, when).head(top)
+    record(session, principal, "insights.churn.scores.read", "churn-scores")
+    return ChurnScoresOut(
+        model_version=stored.meta["version"],
+        algorithm=stored.meta["algorithm"],
+        as_of=when,
+        customers=[
+            ChurnScore.model_validate(r)
+            for r in df[list(ChurnScore.model_fields)].round(4).to_dict(orient="records")
+        ],
+    )
+
+
+@router.get("/segments")
+def segments(
+    session: SessionDep,
+    principal: Analyst,
+    as_of: Annotated[date | None, Query()] = None,
+    k: Annotated[int, Query(ge=2, le=6)] = 4,
+) -> dict[str, Any]:
+    return analytics.segment_customers(session, principal.tenant_id, as_of or date.today(), k)
+
+
+@router.get("/anomalies/daily-revenue")
+def daily_revenue_anomalies(session: SessionDep, principal: Analyst) -> dict[str, Any]:
+    found = analytics.revenue_anomalies(session, principal.tenant_id)
+    return {
+        "method": "robust z-score AND isolation forest",
+        "anomalies": [a.__dict__ for a in found],
+    }
+
+
+@router.get("/forecast")
+def revenue_forecast(
+    session: SessionDep,
+    principal: Analyst,
+    horizon: Annotated[int, Query(ge=1, le=12)] = 6,
+) -> dict[str, Any]:
+    try:
+        return analytics.forecast_revenue(session, principal.tenant_id, horizon)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+
+@router.get("/recommendations/{customer_id}")
+def recommendations(
+    customer_id: int,
+    session: SessionDep,
+    principal: Analyst,
+    k: Annotated[int, Query(ge=1, le=20)] = 5,
+) -> dict[str, Any]:
+    recs = analytics.recommend_products(session, principal.tenant_id, customer_id, k)
+    return {
+        "customer_id": customer_id,
+        "method": "item-item collaborative filtering",
+        "items": recs,
+    }

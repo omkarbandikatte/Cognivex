@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./cognivex.db"
     log_level: str = "INFO"
     log_json: bool = True
+    model_dir: str = "models"  # git-ignored; trained artefacts per tenant
 
 
 @lru_cache
