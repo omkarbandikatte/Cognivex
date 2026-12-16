@@ -11,9 +11,16 @@ Every feature is built **from first principles first**, then reimplemented with 
 libraries, integrated, tested, evaluated and assessed. The project exists to produce an engineer
 who can independently explain, implement, debug, evaluate, optimise, secure and deploy AI systems.
 
-> **Status:** Phase 00 — Setup and diagnostic. No application code yet.
-> See [docs/LEARNING_PROGRESS.md](docs/LEARNING_PROGRESS.md) and
-> [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md).
+> **Status:** being built phase by phase (build-first, study-later). Study notes live in
+> [docs/study/](docs/study/index.md) and are published as the Cognivex Study Guide site.
+
+## Quick start
+
+```bash
+make install     # uv sync: exact environment from uv.lock (Python 3.12)
+make check       # ruff + mypy --strict + pytest
+make docs-serve  # study site at http://127.0.0.1:8000
+```
 
 ## Platform capabilities (target)
 
