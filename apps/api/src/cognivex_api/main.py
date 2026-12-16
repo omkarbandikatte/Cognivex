@@ -13,6 +13,8 @@ from cognivex_api import models  # noqa: F401  (registers tables)
 from cognivex_api.core.config import Settings, get_settings
 from cognivex_api.core.db import make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
+from cognivex_api.modules.features.api import router as features_router
+from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
 
 log = logging.getLogger(__name__)
@@ -46,7 +48,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return {"status": "unavailable"}
         return {"status": "ready"}
 
-    app.include_router(insights_router)
+    for router in (insights_router, ingestion_router, features_router):
+        app.include_router(router)
     return app
 
 
