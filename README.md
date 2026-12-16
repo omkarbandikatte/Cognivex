@@ -12,7 +12,7 @@ libraries, integrated, tested, evaluated and assessed. The project exists to pro
 who can independently explain, implement, debug, evaluate, optimise, secure and deploy AI systems.
 
 > **Status:** being built phase by phase (build-first, study-later). Study notes live in
-> [docs/study/](docs/study/index.md) and are published as the Cognivex Study Guide site.
+> [docs/index.md](docs/index.md) and are published as the Cognivex Study Guide site.
 
 ## Quick start
 

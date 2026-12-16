@@ -38,7 +38,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 nav:
-  - Home: study/index.md
+  - Home: index.md
   - Study notes:
       - "Phase 00 · Workspace": study/phase-00-workspace.md
       - "Phase 01 · Foundations": study/phase-01-foundations.md
