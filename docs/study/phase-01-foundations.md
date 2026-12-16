@@ -100,7 +100,7 @@ Minimise \(\sum_i (y_i-a-bx_i)^2\). Setting both partial derivatives to zero giv
 \[ b=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2},\qquad a=\bar y-b\bar x \]
 
 \(R^2=1-SS_{res}/SS_{tot}\) is the share of variance explained. On Helio's seeded data, the trend
-is about +4.6k revenue/month with \(R^2\approx0.47\). The rest is the seasonal wave and noise,
+is about +3.7k revenue/month with \(R^2\approx0.27\). The rest is the seasonal wave and noise,
 which a straight line can't capture. Phase 03 forecasting adds seasonality.
 
 ## 7. The platform core (`apps/api`)

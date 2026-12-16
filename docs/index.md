@@ -36,3 +36,4 @@ make docs-serve  # this site, locally
 | 00 | Workspace, Git, environments | [Phase 00](study/phase-00-workspace.md) |
 | 01 | Maths, Python, DSA, platform core | [Phase 01](study/phase-01-foundations.md) |
 | 02 | Data engineering: ingestion, quality, streaming, features | [Phase 02](study/phase-02-data-engineering.md) |
+| 03 | Classical ML: scratch suite, churn, segments, anomalies, forecasts, recsys | [Phase 03](study/phase-03-classical-ml.md) |
