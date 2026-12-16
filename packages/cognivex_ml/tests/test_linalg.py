@@ -2,6 +2,7 @@ import math
 
 import numpy as np
 import pytest
+
 from cognivex_ml.linalg import add, cosine_similarity, dot, matmul, matvec, norm, transpose
 
 rng = np.random.default_rng(0)

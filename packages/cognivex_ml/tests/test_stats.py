@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from cognivex_ml.stats import (
     RunningStats,
     bayes_posterior,

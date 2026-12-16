@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from cognivex_ml.optim import (
     gradient_descent,
     log_softmax,
