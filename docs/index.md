@@ -33,5 +33,5 @@ make docs-serve  # this site, locally
 
 | Phase | Topic | Notes |
 |---|---|---|
-| 00 | Workspace, Git, environments | [Phase 00](phase-00-workspace.md) |
-| 01 | Maths, Python, DSA, platform core | [Phase 01](phase-01-foundations.md) |
+| 00 | Workspace, Git, environments | [Phase 00](study/phase-00-workspace.md) |
+| 01 | Maths, Python, DSA, platform core | [Phase 01](study/phase-01-foundations.md) |
