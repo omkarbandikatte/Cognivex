@@ -3,7 +3,9 @@ name = "cognivex-ml"
 version = "0.1.0"
 description = "Framework-free ML implementations used by Cognivex (scratch implementations + utilities)"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+]
 
 [build-system]
 requires = ["hatchling>=1.25"]
