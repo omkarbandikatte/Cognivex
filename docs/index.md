@@ -46,3 +46,4 @@ make docs-serve  # this site, locally
 | 10 | Audio: FFT, MFCC, VAD, DTW vs CNN, CTC, diarization, TTS, streaming | [Phase 10](study/phase-10-audio.md) |
 | 11 | Agents: graph runtime, checkpoints, approval, idempotency, memory, eval, MCP | [Phase 11](study/phase-11-agents.md) |
 | 12 | RL: bandits, DP, Q-learning, DQN, PPO, inventory control, online experiments | [Phase 12](study/phase-12-rl.md) |
+| 13 | MLOps: registry + promotion gate, drift, metrics, tracing, caching, ONNX, load testing | [Phase 13](study/phase-13-mlops.md) |
