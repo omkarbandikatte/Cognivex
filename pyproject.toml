@@ -27,6 +27,13 @@ members = ["packages/cognivex_ml", "apps/api"]
 [tool.uv.sources]
 cognivex-ml = { workspace = true }
 cognivex-api = { workspace = true }
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+# CI runs on Linux: use CPU-only PyTorch wheels (~200 MB) instead of the CUDA build (~2 GB+).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
