@@ -24,6 +24,7 @@ from cognivex_api.modules.neural.api import router as neural_router
 from cognivex_api.modules.rag.api import router as rag_router
 from cognivex_api.modules.rag.service import IndexCache
 from cognivex_api.modules.text.api import router as text_router
+from cognivex_api.modules.vision.api import router as vision_router
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         llm_router,
         genai_router,
         rag_router,
+        vision_router,
     ):
         app.include_router(router)
     return app

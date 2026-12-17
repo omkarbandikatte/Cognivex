@@ -9,6 +9,7 @@ dependencies = [
     "fastapi>=0.115",
     "joblib>=1.4",
     "pandas>=2.2",
+    "pillow>=10",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.4",
     "python-multipart>=0.0.9",
