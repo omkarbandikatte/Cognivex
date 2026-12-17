@@ -22,6 +22,10 @@ dependencies = [
     "uvicorn[standard]>=0.30",
 ]
 
+[project.optional-dependencies]
+# Azure deployment only: managed-identity token auth to PostgreSQL
+azure = ["azure-identity>=1.17"]
+
 [project.scripts]
 cognivex = "cognivex_api.cli:main"
 

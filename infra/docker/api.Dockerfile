@@ -9,7 +9,7 @@ COPY packages/cognivex_ml/pyproject.toml packages/cognivex_ml/pyproject.toml
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
 COPY packages/cognivex_ml/src packages/cognivex_ml/src
 COPY apps/api/src apps/api/src
-RUN uv sync --locked --no-dev --no-editable --package cognivex-api
+RUN uv sync --locked --no-dev --no-editable --package cognivex-api --extra azure
 
 FROM python:3.12-slim
 RUN useradd --create-home --uid 10001 app

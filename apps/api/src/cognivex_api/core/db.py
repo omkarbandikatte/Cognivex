@@ -4,8 +4,8 @@ One `Engine` per process holds the connection pool. Each request gets its own `S
 (a unit of work) through the `get_session` dependency, and it's always closed afterwards.
 """
 
-from collections.abc import Iterator
-from typing import Annotated
+from collections.abc import Callable, Iterator
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy import Engine, create_engine, event
@@ -17,7 +17,25 @@ class Base(DeclarativeBase):
     """Base class for all ORM models; `Base.metadata` is what Alembic migrates."""
 
 
-def make_engine(url: str) -> Engine:
+TokenProvider = Callable[[], str]
+ENTRA_POSTGRES_SCOPE = "https://ossrdbms-aad.database.windows.net/.default"
+
+
+def entra_token_provider() -> TokenProvider:
+    """Passwordless PostgreSQL on Azure: the app's managed identity gets a short-lived Entra ID
+    access token and presents it as the password. No database password exists anywhere.
+    Imported lazily: `azure-identity` is only installed with the `azure` extra."""
+    from azure.identity import DefaultAzureCredential
+
+    credential = DefaultAzureCredential()
+    return lambda: str(credential.get_token(ENTRA_POSTGRES_SCOPE).token)
+
+
+def inject_token(cparams: dict[str, Any], provider: TokenProvider) -> None:
+    cparams["password"] = provider()  # fetched per NEW connection; the SDK caches until expiry
+
+
+def make_engine(url: str, token_provider: TokenProvider | None = None) -> Engine:
     if url.startswith("sqlite"):
         kwargs: dict[str, object] = {"connect_args": {"check_same_thread": False}}
         if ":memory:" in url:
@@ -29,7 +47,17 @@ def make_engine(url: str) -> Engine:
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
         return engine
-    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=10)
+    if token_provider is None:
+        return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=10)
+    # Tokens live ~60-90 min. Recycling pooled connections every 30 min means no connection
+    # outlives the token it authenticated with.
+    engine = create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=10, pool_recycle=1800)
+
+    @event.listens_for(engine, "do_connect")
+    def _token(dialect, conn_rec, cargs, cparams):  # type: ignore[no-untyped-def]
+        inject_token(cparams, token_provider)
+
+    return engine
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
