@@ -54,6 +54,7 @@ nav:
       - "Phase 11 · Agents & MCP": study/phase-11-agents.md
       - "Phase 12 · Reinforcement learning": study/phase-12-rl.md
       - "Phase 13 · MLOps": study/phase-13-mlops.md
+      - "Phase 14 · AI security": study/phase-14-security.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md

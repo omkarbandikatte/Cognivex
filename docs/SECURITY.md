@@ -37,6 +37,20 @@ prompts; audit logs; the platform's ability to take actions (agent tools); cloud
   `safetensors`.
 - Logs contain no secrets or raw PII.
 
+## 3a. Implemented controls (status after Phase 14)
+
+| Threat | Implemented control | Verified by | Known gap |
+|---|---|---|---|
+| Audit tampering | HMAC hash chain per tenant, fork-proof unique link, `GET /v1/security/audit/verify` | Edited row detected at its id | Tail truncation: anchor the head hash externally |
+| Model artefact tampering | HMAC signature binding name, version and content; prod requires `COGNIVEX_SECRET_KEY` | Swapped file with a fixed checksum is rejected | Symmetric key; asymmetric signing (Sigstore) for third-party verifiers |
+| Direct/indirect prompt injection | Detector (rules + classifier); flagged agent goals get no side-effecting tools; flagged RAG chunks dropped | Held-out families and novel attacks | Detector catches about 50% of novel attacks: one layer only |
+| Instruction leakage / secret output | Canary token, secret and PII redaction on GenAI outputs | Unit tests | Streaming responses not guarded |
+| Abuse / cost runaway / extraction | Token bucket per key (429 + `Retry-After`) | Dedicated app test | In-memory, so per process; use Redis or the gateway with replicas |
+| Browser-side attacks on API responses | `nosniff`, `DENY` framing, strict CSP, `no-store` | Header test | n/a |
+| Adversarial inputs (vision) | Robustness report under FGSM/PGD | PGD at ε = 0.02 cuts accuracy 0.99 → 0.26 | No defence deployed yet |
+| Unfair outcomes (churn) | Fairness audit endpoint | Region TPR 0.29–0.87 | Open finding, see Phase 14 notes |
+| Vulnerable dependencies | `pip-audit` CI job over `uv.lock` | 0 known vulnerabilities (207 packages) | n/a |
+
 ## 4. Per-module security checklist (T-SEC, used in every PR)
 
 - [ ] Inputs validated (type, size, format) at trust boundaries
