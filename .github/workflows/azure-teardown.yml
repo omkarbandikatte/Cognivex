@@ -1,0 +1,43 @@
+name: Azure teardown
+
+# Deletes the whole resource group: every resource in it stops billing. The budget lives at
+# resource-group scope, so it goes too. Key Vault is soft-deleted for 7 days (recoverable).
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Resource group to DELETE
+        default: rg-cognivex-dev
+      confirm:
+        description: Type the resource group name again to confirm
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    environment: azure-dev
+    steps:
+      - name: Confirmation guard
+        if: inputs.confirm != inputs.resource_group
+        run: |
+          echo "::error::Confirmation does not match the resource group name."
+          exit 1
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Refuse anything not tagged as Cognivex
+        run: |
+          tag=$(az group show -n "${{ inputs.resource_group }}" --query tags.project -o tsv)
+          [ "$tag" = "cognivex" ] || { echo "::error::Group is not tagged project=cognivex"; exit 1; }
+      - name: Delete and verify
+        run: |
+          az group delete -n "${{ inputs.resource_group }}" --yes
+          [ "$(az group exists -n "${{ inputs.resource_group }}")" = "false" ]
+          echo "Remaining Cognivex-tagged groups:"
+          az group list --tag project=cognivex -o table

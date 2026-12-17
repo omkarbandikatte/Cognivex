@@ -1,0 +1,83 @@
+name: Azure deploy (manual, billable)
+
+# Never runs on push or PR. Deploying creates billable Azure resources, so it needs:
+#   1. a person to start it and type the cost acknowledgement below;
+#   2. the `azure-dev` GitHub environment, configured with a required reviewer;
+#   3. OIDC federation (no stored Azure password): vars AZURE_CLIENT_ID, AZURE_TENANT_ID,
+#      AZURE_SUBSCRIPTION_ID and secrets COGNIVEX_SECRET_KEY, BUDGET_ALERT_EMAIL.
+# Until those exist, the run fails at the guard or at login without touching Azure.
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Resource group (created if missing)
+        default: rg-cognivex-dev
+      location:
+        description: Azure region
+        default: eastus
+      ttl:
+        description: Delete-by date (YYYY-MM-DD)
+        required: true
+      acknowledge_cost:
+        description: Type "I approve Azure costs" to continue
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write # OIDC token for azure/login
+
+concurrency: azure-dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: azure-dev
+    timeout-minutes: 60
+    steps:
+      - name: Cost guard
+        if: inputs.acknowledge_cost != 'I approve Azure costs'
+        run: |
+          echo "::error::Deployment creates billable resources. Re-run and type the acknowledgement."
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Policy tests on the templates
+        run: |
+          pipx install uv
+          uv sync --locked --all-groups
+          uv run pytest infra -q
+      - name: Build and push image (tagged with the commit SHA, never :latest)
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/cognivex-api:${{ github.sha }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f infra/docker/api.Dockerfile -t "${IMAGE,,}" .
+          docker push "${IMAGE,,}"
+          echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Resource group
+        run: >
+          az group create -n "${{ inputs.resource_group }}" -l "${{ inputs.location }}"
+          --tags project=cognivex env=dev ttl=${{ inputs.ttl }}
+      - name: What-if (review the planned changes in the log)
+        run: >
+          az deployment group what-if -g "${{ inputs.resource_group }}"
+          --template-file infra/azure/main.bicep
+          --parameters image="$IMAGE" ttl="${{ inputs.ttl }}"
+          alertEmail="${{ secrets.BUDGET_ALERT_EMAIL }}" secretKey="${{ secrets.COGNIVEX_SECRET_KEY }}"
+      - name: Deploy
+        run: >
+          az deployment group create -g "${{ inputs.resource_group }}" -n "cognivex-${{ github.run_number }}"
+          --template-file infra/azure/main.bicep
+          --parameters image="$IMAGE" ttl="${{ inputs.ttl }}"
+          alertEmail="${{ secrets.BUDGET_ALERT_EMAIL }}" secretKey="${{ secrets.COGNIVEX_SECRET_KEY }}"
+          --query properties.outputs.apiUrl.value -o tsv > api_url.txt
+      - name: Smoke test
+        run: |
+          url=$(cat api_url.txt)
+          for i in $(seq 1 30); do curl -fsS "$url/health" && exit 0; sleep 10; done  # cold start
+          echo "::error::$url/health did not respond"; exit 1
