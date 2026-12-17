@@ -53,7 +53,9 @@ from typing import Any  # noqa: E402
 from fastapi import Request, status  # noqa: E402
 
 from cognivex_api.core.model_store import ModelNotFoundError, ModelStore  # noqa: E402
+from cognivex_api.core.observability import span  # noqa: E402
 from cognivex_api.modules.insights import analytics, churn  # noqa: E402
+from cognivex_api.modules.mlops import registry  # noqa: E402
 
 
 def get_model_store(request: Request) -> ModelStore:
@@ -103,18 +105,24 @@ def train_churn_model(
 
 @router.get("/churn/scores", response_model=ChurnScoresOut)
 def churn_scores(
+    request: Request,
     session: SessionDep,
     store: StoreDep,
     principal: Analyst,
     as_of: Annotated[date | None, Query()] = None,
     top: Annotated[int, Query(ge=1, le=500)] = 20,
 ) -> ChurnScoresOut:
+    # The registry decides what serves: the production version if the model is under registry
+    # control, otherwise the latest artefact (so training alone never changes production).
+    version = registry.serving_version(session, principal.tenant_id, churn.MODEL_NAME)
     try:
-        stored = store.load(principal.tenant_id, churn.MODEL_NAME)
+        stored = store.load(principal.tenant_id, churn.MODEL_NAME, version)
     except ModelNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     when = as_of or date.today()
-    df = churn.score_customers(stored.model, session, principal.tenant_id, when).head(top)
+    with span("churn.score"):
+        df = churn.score_customers(stored.model, session, principal.tenant_id, when).head(top)
+    request.app.state.metrics.count_prediction(churn.MODEL_NAME, stored.meta["version"])
     record(session, principal, "insights.churn.scores.read", "churn-scores")
     return ChurnScoresOut(
         model_version=stored.meta["version"],

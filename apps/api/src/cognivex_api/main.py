@@ -14,6 +14,7 @@ from cognivex_api.core.config import Settings, get_settings
 from cognivex_api.core.db import make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
+from cognivex_api.core.observability import Metrics
 from cognivex_api.modules.agents.api import router as agents_router
 from cognivex_api.modules.audio.api import router as audio_router
 from cognivex_api.modules.features.api import router as features_router
@@ -22,6 +23,7 @@ from cognivex_api.modules.genai.service import build_gateway
 from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
 from cognivex_api.modules.llm.api import router as llm_router
+from cognivex_api.modules.mlops.api import router as mlops_router
 from cognivex_api.modules.neural.api import router as neural_router
 from cognivex_api.modules.rag.api import router as rag_router
 from cognivex_api.modules.rag.service import IndexCache
@@ -44,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.model_store = ModelStore(settings.model_dir)
     app.state.gateway = build_gateway(settings)
     app.state.rag_indexes = IndexCache()
+    app.state.metrics = Metrics()
     app.middleware("http")(request_context_middleware)
 
     @app.get("/health", tags=["ops"])
@@ -76,6 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         audio_router,
         agents_router,
         rl_router,
+        mlops_router,
     ):
         app.include_router(router)
     return app

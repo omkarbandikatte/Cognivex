@@ -84,5 +84,5 @@ markers = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "joblib.*", "scipy.*"]
+module = ["sklearn.*", "joblib.*", "scipy.*", "onnxruntime.*"]
 ignore_missing_imports = true
