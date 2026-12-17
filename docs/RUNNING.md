@@ -115,6 +115,16 @@ key. Each tenant gets three keys, for the viewer, analyst and admin roles.
     In Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest`, not real curl. Use
     `curl.exe` if you want the real one.
 
+### The whole platform in one command
+
+| macOS / Linux | Windows |
+|---|---|
+| `make demo` | `.\scripts\tasks.ps1 demo` |
+
+This runs the capstone journey: 61 real API calls across every module, against a temporary database
+it deletes afterwards. It takes about a minute and prints a report. Add `--report journey.md` (via
+`uv run cognivex demo --report journey.md`) to save it.
+
 ## 5. Use PostgreSQL + pgvector instead of SQLite (optional, needs Docker)
 
 === "macOS / Linux"
