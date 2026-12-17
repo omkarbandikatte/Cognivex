@@ -37,7 +37,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | 05 | NLP (5.1–5.9) | Built — not yet studied |
 | 06 | Transformers and LLMs (6.1–6.14) | Built — not yet studied |
 | 07 | Generative AI engineering (7.1–7.9) | Built — not yet studied |
-| 08 | RAG (8.1–8.10) | Not Started |
+| 08 | RAG (8.1–8.10) | Built — not yet studied |
 | 09 | Computer vision and multimodal (9.1–9.10) | Not Started |
 | 10 | Audio and speech (10.1–10.8) | Not Started |
 | 11 | Agentic AI (11.1–11.10) | Not Started |

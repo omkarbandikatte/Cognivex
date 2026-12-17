@@ -160,6 +160,13 @@ def seed_tenant(
             )
         )
     session.flush()
+
+    from cognivex_api.modules.rag.corpus import documents
+    from cognivex_api.modules.rag.service import ingest
+
+    for title, role, markdown in documents(tenant.name, days=30 if slug == "helio" else 14):
+        ingest(session, tenant.id, title, markdown, Role(role), source="seed")
+    session.flush()
     return SeededTenant(tenant_id=tenant.id, slug=slug, keys=keys)
 
 
