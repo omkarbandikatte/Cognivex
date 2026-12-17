@@ -25,6 +25,7 @@ from cognivex_api.modules.llm.api import router as llm_router
 from cognivex_api.modules.neural.api import router as neural_router
 from cognivex_api.modules.rag.api import router as rag_router
 from cognivex_api.modules.rag.service import IndexCache
+from cognivex_api.modules.rl.api import router as rl_router
 from cognivex_api.modules.text.api import router as text_router
 from cognivex_api.modules.vision.api import router as vision_router
 
@@ -74,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         vision_router,
         audio_router,
         agents_router,
+        rl_router,
     ):
         app.include_router(router)
     return app
