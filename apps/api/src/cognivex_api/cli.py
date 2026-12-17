@@ -12,9 +12,17 @@ def main() -> None:
     sub.add_parser("init-db", help="create tables directly (dev only; prefer alembic upgrade)")
     sub.add_parser("seed", help="load deterministic demo tenants and print their API keys")
     sub.add_parser("stream-demo", help="simulate an order stream and print detected anomalies")
+    demo = sub.add_parser("demo", help="capstone: run the Helio journey through every module")
+    demo.add_argument("--full", action="store_true", help="full training budgets (slower)")
+    demo.add_argument("--report", help="also write the Markdown report to this file")
     args = parser.parse_args()
 
     from cognivex_api import models  # noqa: F401
+
+    if args.cmd == "demo":  # isolated temp database and model folder; touches nothing else
+        from cognivex_api import demo as capstone
+
+        raise SystemExit(capstone.main(quick=not args.full, out=args.report))
 
     if args.cmd == "stream-demo":
         from cognivex_api.modules.ingestion.stream import detect, simulate_stream
