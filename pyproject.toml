@@ -78,11 +78,11 @@ disallow_untyped_defs = false
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --import-mode=importlib"
-testpaths = ["packages", "apps"]
+testpaths = ["packages", "apps", "infra"]
 markers = [
     "slow: long-running test (training loops)",
 ]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "joblib.*", "scipy.*", "onnxruntime.*"]
+module = ["sklearn.*", "joblib.*", "scipy.*", "onnxruntime.*", "azure.*"]
 ignore_missing_imports = true
