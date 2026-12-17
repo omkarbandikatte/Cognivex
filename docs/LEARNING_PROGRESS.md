@@ -43,7 +43,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | 11 | Agentic AI (11.1–11.10) | Built — not yet studied |
 | 12 | Reinforcement learning (12.1–12.8) | Built — not yet studied |
 | 13 | MLOps and LLMOps (13.1–13.11) | Built — not yet studied |
-| 14 | AI security and responsible AI (14.1–14.10) | Not Started |
+| 14 | AI security and responsible AI (14.1–14.10) | Built — not yet studied |
 | 15 | AI system design and Azure (15.1–15.12) | Not Started |
 | 16 | Capstone and comprehensive examination | Not Started |
 

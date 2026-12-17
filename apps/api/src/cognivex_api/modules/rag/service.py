@@ -13,6 +13,7 @@ from cognivex_api.modules.genai.types import Message
 from cognivex_api.modules.rag.corpus import GOLDEN
 from cognivex_api.modules.rag.index import ChunkRecord, Hit, HybridIndex, Mode
 from cognivex_api.modules.rag.models import KBChunk, KBDocument
+from cognivex_api.modules.security import injection
 from cognivex_ml.retrieval import markdown_sections, mrr, recall_at_k, recursive_chunks
 
 MIN_DENSE = 0.15  # per-hit pruning of weak dense-only matches
@@ -137,11 +138,20 @@ def answer(
     coverage = index.coverage(question)
     has_lexical = any(h.lexical > 0 for h in hits)
     grounded = [h for h in hits if h.lexical > 0 or h.dense >= MIN_DENSE]
+    # Indirect prompt injection: a retrieved chunk carrying instructions never reaches the
+    # model. Reported back so an admin can clean the source document.
+    blocked = [h for h in grounded if injection.scan(h.chunk.text)["injection"]]
+    grounded = [h for h in grounded if h not in blocked]
+    blocked_sources = [
+        {"document_id": h.chunk.document_id, "title": h.chunk.title, "chunk_id": h.chunk.id}
+        for h in blocked
+    ]
     if not grounded or (not has_lexical and coverage < MIN_COVERAGE):
         return {
             "answer": "I don't know: no permitted source covers this question.",
             "citations": [],
             "abstained": True,
+            "blocked_sources": blocked_sources,
         }, None
     result = gateway.complete("rag", build_prompt(question, grounded), max_tokens=200)
     text = result.completion.text
@@ -162,6 +172,7 @@ def answer(
         "citations": citations,
         "abstained": False,
         "invalid_citations": invalid_citations(text, len(grounded)),
+        "blocked_sources": blocked_sources,
     }, result
 
 

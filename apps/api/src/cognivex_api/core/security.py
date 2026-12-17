@@ -14,7 +14,7 @@ import secrets
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Security, status
+from fastapi import Depends, HTTPException, Request, Security, status
 from fastapi.security import APIKeyHeader
 from sqlalchemy import select
 
@@ -58,7 +58,7 @@ _UNAUTHORIZED = HTTPException(
 
 
 def get_principal(
-    session: SessionDep, raw_key: Annotated[str | None, Security(_api_key_header)]
+    request: Request, session: SessionDep, raw_key: Annotated[str | None, Security(_api_key_header)]
 ) -> Principal:
     from cognivex_api.modules.identity.models import ApiKey
 
@@ -69,6 +69,15 @@ def get_principal(
     # compare_digest: constant-time comparison avoids timing side channels.
     if row is None or not hmac.compare_digest(row.key_hash, digest):
         raise _UNAUTHORIZED
+    limiter = getattr(request.app.state, "rate_limiter", None)
+    if limiter is not None:  # after authentication: limits are per key, not per IP
+        ok, wait = limiter.allow(f"key:{row.id}")
+        if not ok:
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                "rate limit exceeded",
+                headers={"Retry-After": str(max(1, round(wait)))},
+            )
     return Principal(tenant_id=row.tenant_id, key_id=row.id, role=Role(row.role))
 
 

@@ -25,3 +25,16 @@ jobs:
         run: uv run mypy packages apps
       - name: Tests
         run: uv run pytest
+
+  dependency-audit:
+    # Known-vulnerability scan of every locked package (OSV/PyPI advisories). Runs separately so
+    # a newly published advisory is visible on its own instead of hiding in test output.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Export locked requirements
+        run: uv export --frozen --no-hashes --no-emit-workspace -q > requirements-audit.txt
+      - name: pip-audit
+        run: uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip --progress-spinner off

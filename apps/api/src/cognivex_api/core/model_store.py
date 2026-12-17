@@ -4,11 +4,12 @@ Layout: <model_dir>/<tenant_id>/<name>/<version>/{model.joblib, meta.json}
 
 Security: joblib/pickle files execute code when loaded, so a tampered file is remote code
 execution. We only load from our own directory, and we verify a SHA-256 digest recorded at save
-time before unpickling. Phase 13 adds a registry (stages, lineage) on top of this store;
-Phase 14 adds signing.
+time before unpickling, plus an HMAC signature when a signing key is configured (Phase 14).
+Phase 13 adds a registry (stages, lineage) on top of this store.
 """
 
 import hashlib
+import hmac
 import json
 import re
 import threading
@@ -45,8 +46,11 @@ class ModelStore:
     13 ms of a 48 ms churn-scoring request. The checksum is verified on first load; a later
     on-disk tamper would only take effect after eviction or restart, when it is checked again."""
 
-    def __init__(self, root: str | Path, cache_size: int = 32) -> None:
+    def __init__(
+        self, root: str | Path, cache_size: int = 32, signing_key: bytes | None = None
+    ) -> None:
         self.root = Path(root)
+        self.signing_key = signing_key
         self.cache_size = cache_size
         self._cache: OrderedDict[tuple[int, str, str], StoredModel] = OrderedDict()
         self._lock = threading.Lock()
@@ -62,10 +66,21 @@ class ModelStore:
         target.mkdir(parents=True, exist_ok=False)
         path = target / "model.joblib"
         joblib.dump(model, path)
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
         full_meta = {**meta, "version": version, "sha256": digest, "name": name}
+        if self.signing_key is not None:
+            full_meta["signature"] = self._sign(name, version, data)
         (target / "meta.json").write_text(json.dumps(full_meta, indent=2, default=str))
         return version
+
+    def _sign(self, name: str, version: str, data: bytes) -> str:
+        # name and version are bound into the MAC, so a validly signed file can't be swapped
+        # in under another model's name or version
+        if self.signing_key is None:
+            raise RuntimeError("no signing key configured")
+        msg = f"{name}|{version}|".encode() + hashlib.sha256(data).digest()
+        return hmac.new(self.signing_key, msg, hashlib.sha256).hexdigest()
 
     def latest_version(self, tenant_id: int, name: str) -> str:
         base = self._dir(tenant_id, name)
@@ -102,8 +117,15 @@ class ModelStore:
         target = self._dir(tenant_id, name) / version
         meta = json.loads((target / "meta.json").read_text())
         path = target / "model.joblib"
-        if hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != meta["sha256"]:
             raise ModelIntegrityError(f"checksum mismatch for {name}:{version}")
+        if self.signing_key is not None:
+            # A checksum stored NEXT TO the file proves nothing to an attacker who can write
+            # both files. The HMAC needs the secret key, which never touches the model volume.
+            expected = self._sign(name, version, data)
+            if not hmac.compare_digest(expected, str(meta.get("signature", ""))):
+                raise ModelIntegrityError(f"invalid or missing signature for {name}:{version}")
         stored = StoredModel(model=joblib.load(path), meta=meta)
         with self._lock:
             self._cache[key] = stored

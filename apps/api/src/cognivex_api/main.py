@@ -10,13 +10,14 @@ from fastapi import FastAPI, Response
 from sqlalchemy import text
 
 from cognivex_api import models  # noqa: F401  (registers tables)
-from cognivex_api.core.config import Settings, get_settings
+from cognivex_api.core.config import DEV_SIGNING_KEY, Settings, get_settings
 from cognivex_api.core.db import make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
 from cognivex_api.core.observability import Metrics
 from cognivex_api.modules.agents.api import router as agents_router
 from cognivex_api.modules.audio.api import router as audio_router
+from cognivex_api.modules.audit import service as audit_service
 from cognivex_api.modules.features.api import router as features_router
 from cognivex_api.modules.genai.api import router as genai_router
 from cognivex_api.modules.genai.service import build_gateway
@@ -28,6 +29,10 @@ from cognivex_api.modules.neural.api import router as neural_router
 from cognivex_api.modules.rag.api import router as rag_router
 from cognivex_api.modules.rag.service import IndexCache
 from cognivex_api.modules.rl.api import router as rl_router
+from cognivex_api.modules.security.api import router as security_router
+from cognivex_api.modules.security.headers import security_headers_middleware
+from cognivex_api.modules.security.output_guard import new_canary
+from cognivex_api.modules.security.ratelimit import TokenBucketLimiter
 from cognivex_api.modules.text.api import router as text_router
 from cognivex_api.modules.vision.api import router as vision_router
 
@@ -43,10 +48,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
-    app.state.model_store = ModelStore(settings.model_dir)
+    key = settings.signing_key()  # raises in prod without a real secret: fail closed at startup
+    if key == DEV_SIGNING_KEY:
+        logging.getLogger("cognivex").warning("using the public development signing key")
+    audit_service.configure(key)
+    app.state.model_store = ModelStore(settings.model_dir, signing_key=key)
+    app.state.rate_limiter = (
+        TokenBucketLimiter(settings.rate_limit_per_minute, settings.rate_limit_burst)
+        if settings.rate_limit_per_minute > 0
+        else None
+    )
     app.state.gateway = build_gateway(settings)
     app.state.rag_indexes = IndexCache()
     app.state.metrics = Metrics()
+    app.state.canary = new_canary()
+    app.middleware("http")(security_headers_middleware)
     app.middleware("http")(request_context_middleware)
 
     @app.get("/health", tags=["ops"])
@@ -80,6 +96,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         agents_router,
         rl_router,
         mlops_router,
+        security_router,
     ):
         app.include_router(router)
     return app
