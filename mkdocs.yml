@@ -51,6 +51,7 @@ nav:
       - "Phase 08 · RAG": study/phase-08-rag.md
       - "Phase 09 · Vision": study/phase-09-vision.md
       - "Phase 10 · Audio & speech": study/phase-10-audio.md
+      - "Phase 11 · Agents & MCP": study/phase-11-agents.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md

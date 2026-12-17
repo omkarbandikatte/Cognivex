@@ -40,7 +40,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | 08 | RAG (8.1–8.10) | Built — not yet studied |
 | 09 | Computer vision and multimodal (9.1–9.10) | Built — not yet studied |
 | 10 | Audio and speech (10.1–10.8) | Built — not yet studied |
-| 11 | Agentic AI (11.1–11.10) | Not Started |
+| 11 | Agentic AI (11.1–11.10) | Built — not yet studied |
 | 12 | Reinforcement learning (12.1–12.8) | Not Started |
 | 13 | MLOps and LLMOps (13.1–13.11) | Not Started |
 | 14 | AI security and responsible AI (14.1–14.10) | Not Started |
