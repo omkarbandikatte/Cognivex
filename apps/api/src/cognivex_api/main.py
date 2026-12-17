@@ -17,6 +17,7 @@ from cognivex_api.core.model_store import ModelStore
 from cognivex_api.modules.features.api import router as features_router
 from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
+from cognivex_api.modules.llm.api import router as llm_router
 from cognivex_api.modules.neural.api import router as neural_router
 from cognivex_api.modules.text.api import router as text_router
 
@@ -52,7 +53,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return {"status": "unavailable"}
         return {"status": "ready"}
 
-    for router in (insights_router, ingestion_router, features_router, neural_router, text_router):
+    for router in (
+        insights_router,
+        ingestion_router,
+        features_router,
+        neural_router,
+        text_router,
+        llm_router,
+    ):
         app.include_router(router)
     return app
 
