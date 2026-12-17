@@ -99,7 +99,25 @@ def test_model_store_detects_tampering(tmp_path: Path) -> None:
     version = store.save(1, "demo", {"w": [1, 2]}, {"note": "x"})
     assert store.load(1, "demo").model == {"w": [1, 2]}
     (tmp_path / "1" / "demo" / version / "model.joblib").write_bytes(b"evil")
+    # The already-verified copy stays cached in this process (documented trade-off); any load
+    # from disk, e.g. after a restart or cache eviction, verifies the checksum and refuses.
+    assert store.load(1, "demo").model == {"w": [1, 2]}
     with pytest.raises(ModelIntegrityError):
-        store.load(1, "demo")
+        ModelStore(tmp_path).load(1, "demo")
     with pytest.raises(ValueError):
         store.save(1, "../escape", {}, {})
+
+
+def test_model_store_cache(tmp_path: Path) -> None:
+    store = ModelStore(tmp_path, cache_size=2)
+    v1 = store.save(1, "demo", {"v": 1}, {})
+    v2 = store.save(1, "demo", {"v": 2}, {})
+    a = store.load(1, "demo", v1)
+    assert store.load(1, "demo", v1) is a  # cache hit: the same object, no unpickling
+    store.load(1, "demo", v2)
+    v3 = store.save(1, "demo", {"v": 3}, {})
+    store.load(1, "demo", v3)  # evicts v1 (least recently used)
+    assert store.load(1, "demo", v1) is not a
+    assert store.load(1, "demo").model == {"v": 3}  # "latest" still resolves on disk
+    with pytest.raises(LookupError):
+        store.load(1, "demo", "../../etc")
