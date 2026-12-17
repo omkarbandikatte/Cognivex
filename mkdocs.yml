@@ -46,6 +46,7 @@ nav:
       - "Phase 03 · Classical ML": study/phase-03-classical-ml.md
       - "Phase 04 · Deep learning": study/phase-04-deep-learning.md
       - "Phase 05 · NLP": study/phase-05-nlp.md
+      - "Phase 06 · Transformers & LLMs": study/phase-06-transformers-llms.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md

@@ -39,3 +39,4 @@ make docs-serve  # this site, locally
 | 03 | Classical ML: scratch suite, churn, segments, anomalies, forecasts, recsys | [Phase 03](study/phase-03-classical-ml.md) |
 | 04 | Deep learning: scratch autograd, CNN/LSTM, PyTorch forecaster and autoencoder | [Phase 04](study/phase-04-deep-learning.md) |
 | 05 | NLP: TF-IDF, NB, word2vec, topics, NER, ticket router | [Phase 05](study/phase-05-nlp.md) |
+| 06 | Transformers & LLMs: BPE, attention, RoPE, KV cache, tiny GPT, LoRA | [Phase 06](study/phase-06-transformers-llms.md) |
