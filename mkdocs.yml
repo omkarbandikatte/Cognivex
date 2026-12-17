@@ -58,6 +58,8 @@ nav:
       - "Phase 13 · MLOps": study/phase-13-mlops.md
       - "Phase 14 · AI security": study/phase-14-security.md
       - "Phase 15 · Azure system design": study/phase-15-azure.md
+      - "Phase 16 · Capstone": study/phase-16-capstone.md
+      - "Capstone journey report": study/capstone-journey-report.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md

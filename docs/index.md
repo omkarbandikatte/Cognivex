@@ -49,3 +49,4 @@ make docs-serve  # this site, locally
 | 13 | MLOps: registry + promotion gate, drift, metrics, tracing, caching, ONNX, load testing | [Phase 13](study/phase-13-mlops.md) |
 | 14 | Security: audit chain, signing, prompt injection, output guard, adversarial, privacy, poisoning, fairness | [Phase 14](study/phase-14-security.md) |
 | 15 | Azure: Bicep IaC, managed identity, passwordless Postgres, policy-as-code, cost (not deployed) | [Phase 15](study/phase-15-azure.md) |
+| 16 | Capstone: one Helio journey through every module, exam, unassisted tasks, architecture defence | [Phase 16](study/phase-16-capstone.md) |

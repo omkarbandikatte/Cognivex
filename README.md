@@ -22,6 +22,7 @@ macOS / Linux:
 make install     # uv sync: exact environment from uv.lock (Python 3.12)
 make check       # ruff + mypy --strict + pytest
 make api         # http://127.0.0.1:8000/docs (after `make migrate` and `make seed`)
+make demo        # capstone: every module in one ~1-minute journey
 ```
 
 Windows (PowerShell):
@@ -30,6 +31,7 @@ Windows (PowerShell):
 .\scripts\tasks.ps1 install
 .\scripts\tasks.ps1 check
 .\scripts\tasks.ps1 api
+.\scripts\tasks.ps1 demo
 ```
 
 Full setup, PostgreSQL, Docker, the study site and troubleshooting for every OS:
