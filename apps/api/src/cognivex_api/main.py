@@ -15,6 +15,8 @@ from cognivex_api.core.db import make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
 from cognivex_api.modules.features.api import router as features_router
+from cognivex_api.modules.genai.api import router as genai_router
+from cognivex_api.modules.genai.service import build_gateway
 from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
 from cognivex_api.modules.llm.api import router as llm_router
@@ -34,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
     app.state.model_store = ModelStore(settings.model_dir)
+    app.state.gateway = build_gateway(settings)
     app.middleware("http")(request_context_middleware)
 
     @app.get("/health", tags=["ops"])
@@ -60,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         neural_router,
         text_router,
         llm_router,
+        genai_router,
     ):
         app.include_router(router)
     return app

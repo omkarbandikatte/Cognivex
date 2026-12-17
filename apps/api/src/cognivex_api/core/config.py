@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = True
     model_dir: str = "models"  # git-ignored; trained artefacts per tenant
+    ollama_url: str | None = None  # e.g. http://localhost:11434 (free local models); off by default
+    ollama_model: str = "llama3.2:1b"
+    llm_daily_token_budget: int = 200_000  # per tenant, rolling 24h
 
 
 @lru_cache
