@@ -69,7 +69,10 @@ def test_skipgram_learns_cooccurrence() -> None:
     sg = SkipGram(dim=16, window=2, epochs=3, seed=0).fit(sents)
     near = [w for w, _ in sg.most_similar("cat", 3)]
     assert len(set(near) & {"dog", "cow", "eats"}) >= 2
-    cos = lambda a, b: float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))  # noqa: E731
+
+    def cos(a: np.ndarray, b: np.ndarray) -> float:
+        return float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))
+
     assert cos(sg.vector("cat"), sg.vector("dog")) > cos(sg.vector("cat"), sg.vector("hammer"))
 
 

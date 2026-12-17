@@ -67,7 +67,8 @@ class SkipGram:
         return self
 
     def vector(self, word: str) -> FloatArray:
-        return self.W_in[self.vocab[word]]
+        vec: FloatArray = self.W_in[self.vocab[word]]
+        return vec
 
     def most_similar(self, word: str, k: int = 5) -> list[tuple[str, float]]:
         norms = np.linalg.norm(self.W_in, axis=1) + 1e-12
