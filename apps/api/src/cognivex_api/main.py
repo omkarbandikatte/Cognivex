@@ -11,7 +11,7 @@ from sqlalchemy import text
 
 from cognivex_api import models  # noqa: F401  (registers tables)
 from cognivex_api.core.config import DEV_SIGNING_KEY, Settings, get_settings
-from cognivex_api.core.db import make_engine, make_session_factory
+from cognivex_api.core.db import entra_token_provider, make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
 from cognivex_api.core.observability import Metrics
@@ -42,7 +42,9 @@ log = logging.getLogger(__name__)
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
-    engine = make_engine(settings.database_url)
+    engine = make_engine(
+        settings.database_url, entra_token_provider() if settings.db_entra_auth else None
+    )
 
     app = FastAPI(title="Cognivex API", version="0.1.0")
     app.state.settings = settings

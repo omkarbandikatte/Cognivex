@@ -16,11 +16,24 @@ who can independently explain, implement, debug, evaluate, optimise, secure and 
 
 ## Quick start
 
+macOS / Linux:
+
 ```bash
 make install     # uv sync: exact environment from uv.lock (Python 3.12)
 make check       # ruff + mypy --strict + pytest
-make docs-serve  # study site at http://127.0.0.1:8000
+make api         # http://127.0.0.1:8000/docs (after `make migrate` and `make seed`)
 ```
+
+Windows (PowerShell):
+
+```powershell
+.\scripts\tasks.ps1 install
+.\scripts\tasks.ps1 check
+.\scripts\tasks.ps1 api
+```
+
+Full setup, PostgreSQL, Docker, the study site and troubleshooting for every OS:
+[docs/RUNNING.md](docs/RUNNING.md).
 
 ## Platform capabilities (target)
 

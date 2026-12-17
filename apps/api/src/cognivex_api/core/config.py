@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     secret_key: SecretStr | None = None
     rate_limit_per_minute: int = 600  # per API key; 0 disables (tests, load tests)
     rate_limit_burst: int = 120
+    # Azure: authenticate to PostgreSQL with the managed identity's Entra ID token (no password)
+    db_entra_auth: bool = False
 
     def signing_key(self) -> bytes:
         if self.secret_key is not None and len(self.secret_key.get_secret_value()) >= 32:

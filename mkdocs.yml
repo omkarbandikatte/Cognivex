@@ -32,6 +32,7 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: { alternate_style: true }
 
 extra_javascript:
   - javascripts/mathjax.js
@@ -39,6 +40,7 @@ extra_javascript:
 
 nav:
   - Home: index.md
+  - "Run it (macOS, Linux, Windows)": RUNNING.md
   - Study notes:
       - "Phase 00 · Workspace": study/phase-00-workspace.md
       - "Phase 01 · Foundations": study/phase-01-foundations.md
@@ -55,6 +57,7 @@ nav:
       - "Phase 12 · Reinforcement learning": study/phase-12-rl.md
       - "Phase 13 · MLOps": study/phase-13-mlops.md
       - "Phase 14 · AI security": study/phase-14-security.md
+      - "Phase 15 · Azure system design": study/phase-15-azure.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md
