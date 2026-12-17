@@ -48,3 +48,4 @@ make docs-serve  # this site, locally
 | 12 | RL: bandits, DP, Q-learning, DQN, PPO, inventory control, online experiments | [Phase 12](study/phase-12-rl.md) |
 | 13 | MLOps: registry + promotion gate, drift, metrics, tracing, caching, ONNX, load testing | [Phase 13](study/phase-13-mlops.md) |
 | 14 | Security: audit chain, signing, prompt injection, output guard, adversarial, privacy, poisoning, fairness | [Phase 14](study/phase-14-security.md) |
+| 15 | Azure: Bicep IaC, managed identity, passwordless Postgres, policy-as-code, cost (not deployed) | [Phase 15](study/phase-15-azure.md) |

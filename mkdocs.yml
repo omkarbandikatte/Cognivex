@@ -55,6 +55,7 @@ nav:
       - "Phase 12 · Reinforcement learning": study/phase-12-rl.md
       - "Phase 13 · MLOps": study/phase-13-mlops.md
       - "Phase 14 · AI security": study/phase-14-security.md
+      - "Phase 15 · Azure system design": study/phase-15-azure.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md
