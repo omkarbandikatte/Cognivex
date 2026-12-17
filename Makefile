@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check docs docs-serve migrate seed api
+.PHONY: install lint format typecheck test check docs docs-serve migrate seed api demo
 
 install:        ## Create .venv from uv.lock (exact versions)
 	uv sync --all-groups
@@ -33,3 +33,6 @@ seed:           ## Load deterministic demo tenants; prints API keys once
 
 api:            ## Run the API with auto-reload at http://127.0.0.1:8000/docs
 	uv run uvicorn cognivex_api.main:app --reload
+
+demo:           ## Capstone: Helio journey through every module (temp DB, ~1 min)
+	uv run cognivex demo

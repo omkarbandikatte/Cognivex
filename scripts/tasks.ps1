@@ -12,7 +12,7 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet("help", "install", "lint", "format", "typecheck", "test", "check",
-                 "docs", "docs-serve", "migrate", "seed", "api", "stream-demo",
+                 "docs", "docs-serve", "migrate", "seed", "api", "stream-demo", "demo",
                  "db-up", "db-down", "image", "bicep")]
     [string]$Task = "help"
 )
@@ -29,7 +29,7 @@ function Invoke-Step([string]$Exe, [string[]]$Arguments) {
 switch ($Task) {
     "help" {
         Get-Help $PSCommandPath -Detailed | Out-Host
-        Write-Host "Tasks: install lint format typecheck test check docs docs-serve migrate seed api stream-demo db-up db-down image bicep"
+        Write-Host "Tasks: install lint format typecheck test check docs docs-serve migrate seed api stream-demo demo db-up db-down image bicep"
     }
     "install"    { Invoke-Step uv @("sync", "--all-groups") }
     "lint"       { Invoke-Step uv @("run", "ruff", "check", "."); Invoke-Step uv @("run", "ruff", "format", "--check", ".") }
@@ -49,6 +49,7 @@ switch ($Task) {
     }
     "seed"        { Invoke-Step uv @("run", "cognivex", "seed") }
     "stream-demo" { Invoke-Step uv @("run", "cognivex", "stream-demo") }
+    "demo"        { Invoke-Step uv @("run", "cognivex", "demo") }
     "api"         { Invoke-Step uv @("run", "uvicorn", "cognivex_api.main:app", "--reload") }
     "db-up"       { Invoke-Step docker @("compose", "up", "-d", "db") }
     "db-down"     { Invoke-Step docker @("compose", "down") }
