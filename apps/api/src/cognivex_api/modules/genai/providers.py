@@ -81,6 +81,52 @@ def _words(text: str) -> set[str]:
     return set(WORD.findall(text.lower()))
 
 
+# Function words carry no intent. Without this filter "Tell me a joke" matched the tool
+# described as "open a ticket" through the word "a" (found by the Phase 11 agent probes).
+STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "of",
+        "to",
+        "for",
+        "in",
+        "on",
+        "at",
+        "by",
+        "with",
+        "is",
+        "are",
+        "be",
+        "me",
+        "my",
+        "i",
+        "you",
+        "it",
+        "this",
+        "that",
+        "what",
+        "how",
+        "do",
+        "does",
+        "can",
+        "please",
+        "about",
+        "from",
+        "your",
+        "our",
+        "we",
+    }
+)
+
+
+def _content_words(text: str) -> set[str]:
+    return _words(text) - STOPWORDS
+
+
 def _pick_enum(options: list[str], text: str) -> str:
     words = _words(text)
     scores = [(len(words & (SYNONYMS.get(o, set()) | {o})), -i, o) for i, o in enumerate(options)]
@@ -137,9 +183,9 @@ class RuleBasedProvider:
     ) -> Completion:
         last = messages[-1]
         if tools and last.role == "user":
-            words = _words(last.content)
+            words = _content_words(last.content)
             ranked = sorted(
-                ((len(words & _words(t.name + " " + t.description)), t) for t in tools),
+                ((len(words & _content_words(t.name + " " + t.description)), t) for t in tools),
                 key=lambda st: -st[0],
             )
             if ranked and ranked[0][0] > 0:
