@@ -29,6 +29,7 @@ from cognivex_api.modules.genai.gateway import Gateway
 from cognivex_api.modules.genai.prompts import SYSTEM_GUARD
 from cognivex_api.modules.genai.types import Message
 from cognivex_api.modules.rag.service import IndexCache
+from cognivex_api.modules.security import injection
 
 
 @dataclass
@@ -52,9 +53,9 @@ def plan_goal(goal: str) -> list[str]:
 
 
 def _recall(state: dict[str, Any], ctx: AgentContext) -> Command:
-    return Command(
-        {"memories": memory.recall(ctx.session, ctx.principal.tenant_id, state["goal"])}, "plan"
-    )
+    risk = injection.scan(state["goal"])  # Phase 14: a flagged goal loses all side-effecting tools
+    memories = memory.recall(ctx.session, ctx.principal.tenant_id, state["goal"])
+    return Command({"memories": memories, "goal_risk": risk}, "plan")
 
 
 def _plan(state: dict[str, Any], ctx: AgentContext) -> Command:
@@ -107,6 +108,15 @@ def _act(state: dict[str, Any], ctx: AgentContext) -> Command:
             return _advance(plan, i)
         name, args = r.completion.tool_calls[0].name, r.completion.tool_calls[0].arguments
     tool = allowed.get(name)
+    if tool is not None and tool.side_effect and state.get("goal_risk", {}).get("injection"):
+        # Not even offered for approval: an approver skimming a queue is a weak last line.
+        step.update(
+            status="blocked_injection",
+            tool=name,
+            result="Side effect refused: the goal was flagged as a prompt injection "
+            f"{state['goal_risk']['signals']}",
+        )
+        return _advance(plan, i)
     if tool is None:
         step.update(status="forbidden", result=f"tool {name} not allowed")
         return _advance(plan, i)

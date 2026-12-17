@@ -15,6 +15,7 @@ def app_and_tenants(
 ) -> Iterator[tuple[TestClient, dict[str, SeededTenant]]]:
     settings = Settings(
         env="test",
+        rate_limit_per_minute=0,  # the suite fires thousands of requests; limiter tested separately
         database_url="sqlite:///:memory:",
         log_json=False,
         model_dir=str(tmp_path_factory.mktemp("models")),
