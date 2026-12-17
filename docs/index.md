@@ -44,3 +44,4 @@ make docs-serve  # this site, locally
 | 08 | RAG: chunking, BM25, vector indexes, hybrid RRF, permissions, citations, evaluation | [Phase 08](study/phase-08-rag.md) |
 | 09 | Vision: filters, CNN vs ViT, localisation, AP, transfer learning, OCR, diffusion | [Phase 09](study/phase-09-vision.md) |
 | 10 | Audio: FFT, MFCC, VAD, DTW vs CNN, CTC, diarization, TTS, streaming | [Phase 10](study/phase-10-audio.md) |
+| 11 | Agents: graph runtime, checkpoints, approval, idempotency, memory, eval, MCP | [Phase 11](study/phase-11-agents.md) |
