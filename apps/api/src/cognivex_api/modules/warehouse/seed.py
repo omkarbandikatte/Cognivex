@@ -122,6 +122,28 @@ def seed_tenant(
                     )
                 )
     session.flush()
+
+    # A few "fat-finger" orders (absurd quantities) for order-level anomaly detection. A separate
+    # RNG keeps the main data stream identical to earlier phases.
+    bad = random.Random(seed + 1000)
+    for _ in range(5):
+        product = bad.choice(products)
+        order = Order(
+            tenant_id=tenant.id,
+            customer_id=bad.choice(customers).id,
+            order_date=date(start.year + 1, bad.randint(1, 12), bad.randint(1, 28)),
+            external_ref=f"FATFINGER-{bad.randint(1000, 9999)}",
+        )
+        order.lines.append(
+            OrderLine(
+                tenant_id=tenant.id,
+                product_id=product.id,
+                quantity=bad.randint(400, 900),
+                unit_price=product.unit_price,
+            )
+        )
+        session.add(order)
+    session.flush()
     return SeededTenant(tenant_id=tenant.id, slug=slug, keys=keys)
 
 
