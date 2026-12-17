@@ -42,3 +42,4 @@ make docs-serve  # this site, locally
 | 06 | Transformers & LLMs: BPE, attention, RoPE, KV cache, tiny GPT, LoRA | [Phase 06](study/phase-06-transformers-llms.md) |
 | 07 | GenAI gateway: routing, fallback, caching, structured output, tools, streaming | [Phase 07](study/phase-07-genai-gateway.md) |
 | 08 | RAG: chunking, BM25, vector indexes, hybrid RRF, permissions, citations, evaluation | [Phase 08](study/phase-08-rag.md) |
+| 09 | Vision: filters, CNN vs ViT, localisation, AP, transfer learning, OCR, diffusion | [Phase 09](study/phase-09-vision.md) |
