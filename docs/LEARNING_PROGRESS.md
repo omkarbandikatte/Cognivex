@@ -34,7 +34,7 @@ confirmation. This file is public-safe: statuses only. Detailed records are in `
 | 02 | Data engineering (2.1–2.8) | Built — not yet studied |
 | 03 | Classical machine learning (3.1–3.15) | Built — not yet studied |
 | 04 | Deep learning (4.1–4.13) | Built — not yet studied |
-| 05 | NLP (5.1–5.9) | Not Started |
+| 05 | NLP (5.1–5.9) | Built — not yet studied |
 | 06 | Transformers and LLMs (6.1–6.14) | Not Started |
 | 07 | Generative AI engineering (7.1–7.9) | Not Started |
 | 08 | RAG (8.1–8.10) | Not Started |

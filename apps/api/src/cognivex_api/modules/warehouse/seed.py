@@ -144,6 +144,22 @@ def seed_tenant(
         )
         session.add(order)
     session.flush()
+
+    from cognivex_api.modules.text.models import SupportTicket
+    from cognivex_api.modules.text.synth import generate
+
+    for st in generate(600, [p.sku for p in products], seed=seed):
+        session.add(
+            SupportTicket(
+                tenant_id=tenant.id,
+                customer_id=bad.choice(customers).id,
+                subject=st.subject,
+                body=st.body,
+                category=st.category,
+                sentiment=st.sentiment,
+            )
+        )
+    session.flush()
     return SeededTenant(tenant_id=tenant.id, slug=slug, keys=keys)
 
 

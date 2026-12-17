@@ -3,6 +3,7 @@
 from cognivex_api.modules.audit.models import AuditEvent
 from cognivex_api.modules.identity.models import ApiKey, Tenant
 from cognivex_api.modules.ingestion.models import IngestionRun
+from cognivex_api.modules.text.models import SupportTicket
 from cognivex_api.modules.warehouse.models import Customer, Order, OrderLine, Product
 
 __all__ = [
@@ -13,5 +14,6 @@ __all__ = [
     "Order",
     "OrderLine",
     "Product",
+    "SupportTicket",
     "Tenant",
 ]

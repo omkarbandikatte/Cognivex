@@ -45,6 +45,7 @@ nav:
       - "Phase 02 · Data engineering": study/phase-02-data-engineering.md
       - "Phase 03 · Classical ML": study/phase-03-classical-ml.md
       - "Phase 04 · Deep learning": study/phase-04-deep-learning.md
+      - "Phase 05 · NLP": study/phase-05-nlp.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md
