@@ -14,6 +14,7 @@ from cognivex_api.core.config import Settings, get_settings
 from cognivex_api.core.db import make_engine, make_session_factory
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
+from cognivex_api.modules.audio.api import router as audio_router
 from cognivex_api.modules.features.api import router as features_router
 from cognivex_api.modules.genai.api import router as genai_router
 from cognivex_api.modules.genai.service import build_gateway
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         genai_router,
         rag_router,
         vision_router,
+        audio_router,
     ):
         app.include_router(router)
     return app
