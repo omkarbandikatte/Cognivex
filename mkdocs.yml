@@ -32,6 +32,7 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: { alternate_style: true }
 
 extra_javascript:
   - javascripts/mathjax.js
@@ -39,6 +40,7 @@ extra_javascript:
 
 nav:
   - Home: index.md
+  - "Run it (macOS, Linux, Windows)": RUNNING.md
   - Study notes:
       - "Phase 00 · Workspace": study/phase-00-workspace.md
       - "Phase 01 · Foundations": study/phase-01-foundations.md

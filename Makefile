@@ -22,8 +22,8 @@ check: lint typecheck test   ## Everything CI runs
 docs:           ## Build the study site into ./site
 	uv run --group docs mkdocs build
 
-docs-serve:     ## Preview the study site at http://127.0.0.1:8000
-	uv run --group docs mkdocs serve
+docs-serve:     ## Preview the study site at http://127.0.0.1:8001 (the API uses 8000)
+	uv run --group docs mkdocs serve -a 127.0.0.1:8001
 
 migrate:        ## Apply database migrations (uses COGNIVEX_DATABASE_URL)
 	cd apps/api && uv run alembic upgrade head

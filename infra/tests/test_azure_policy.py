@@ -34,11 +34,16 @@ FORBIDDEN_TYPES = {  # cost or attack-surface decisions made in Phase 15; change
 
 
 def _compile() -> dict[str, Any]:
-    bicep = shutil.which("bicep") or str(Path.home() / ".azure/bin/bicep")
-    if Path(bicep).exists():
+    # Full paths from shutil.which: on Windows the CLI is `az.cmd`, which subprocess cannot
+    # launch by its bare name.
+    bicep = shutil.which("bicep") or next(
+        (str(p) for p in (Path.home() / ".azure/bin").glob("bicep*") if p.is_file()), None
+    )
+    az = shutil.which("az")
+    if bicep:
         cmd = [bicep, "build", str(MAIN), "--stdout"]
-    elif shutil.which("az"):
-        cmd = ["az", "bicep", "build", "--file", str(MAIN), "--stdout"]
+    elif az:
+        cmd = [az, "bicep", "build", "--file", str(MAIN), "--stdout"]
     else:
         pytest.skip("bicep / az CLI not installed")
     out = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=True)  # noqa: S603
