@@ -48,6 +48,7 @@ nav:
       - "Phase 05 · NLP": study/phase-05-nlp.md
       - "Phase 06 · Transformers & LLMs": study/phase-06-transformers-llms.md
       - "Phase 07 · GenAI gateway": study/phase-07-genai-gateway.md
+      - "Phase 08 · RAG": study/phase-08-rag.md
   - Project:
       - Overview: PROJECT_OVERVIEW.md
       - Architecture: ARCHITECTURE.md
