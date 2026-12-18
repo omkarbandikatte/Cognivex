@@ -14,7 +14,7 @@ PostgreSQL 16 + pgvector 1.0.0 in a throwaway container. No cloud resources were
 | Unit + API tests (SQLite) | `make check` | **261 passed**, 0 failed; ruff and `mypy --strict` clean |
 | Coverage | `pytest --cov` | **96 %** of 7,309 statements (gaps closed: see §3) |
 | Test independence | `pytest-randomly`, seeds 303, 404, 505, 606, 707 | Found order-dependent tests and two hidden 500s → fixed; then **261 / 261 in every order** |
-| PostgreSQL | API suite with `COGNIVEX_TEST_DATABASE_URL` pointing at Postgres 16 | **127 / 127 passed** (after fixes) |
+| PostgreSQL | API suite with `COGNIVEX_TEST_DATABASE_URL` pointing at Postgres 16 | **129 / 129 passed** (after fixes) |
 | Migrations | Postgres: `upgrade head` → `alembic check` → `downgrade base` → `upgrade head` | No model/migration drift; full round trip |
 | Concurrency | 8 threads × 80 audit writes (SQLite); 4 processes × 50 (Postgres) | Hash chain valid over 400 events, no 500s |
 | API fuzzing | Schemathesis 4.36 on the OpenAPI schema (coverage, fuzzing and stateful phases) | Round 1: 7 crash classes → fixed. Final round: **4,323 cases, 0 server errors** |
