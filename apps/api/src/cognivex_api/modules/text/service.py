@@ -62,7 +62,9 @@ def train_router(session: Session, tenant_id: int) -> tuple[dict[str, Any], dict
     Xtr, Xte, ytr, yte, str_, ste = train_test_split(
         texts, cats, sents, test_size=0.25, random_state=0, stratify=cats
     )
-    router = Pipeline([("tfidf", _features()), ("clf", LogisticRegression(C=5.0, max_iter=2000))])
+    router = Pipeline(
+        [("tfidf", _features()), ("clf", LogisticRegression(alpha=0.2, max_iter=2000))]
+    )
     router.fit(Xtr, ytr)
     pred = router.predict(Xte)
 

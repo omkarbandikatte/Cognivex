@@ -97,7 +97,7 @@ def test_linear_and_ridge_match_sklearn(reg_data: tuple[np.ndarray, np.ndarray])
 def test_logistic_matches_sklearn(clf_data: tuple[np.ndarray, ...]) -> None:
     Xtr, Xte, ytr, yte = clf_data
     ours = LogisticRegression(lr=0.5, epochs=5000).fit(Xtr, ytr)
-    ref = linear_model.LogisticRegression(C=1e6, max_iter=5000).fit(Xtr, ytr)
+    ref = linear_model.LogisticRegression(alpha=1e-6, max_iter=5000).fit(Xtr, ytr)  # ~unregularised
     np.testing.assert_allclose(ours.coef_, ref.coef_[0], rtol=0.05, atol=0.02)
     ours_auc = M.roc_auc(yte, ours.predict_proba(Xte))
     assert ours_auc == pytest.approx(M.roc_auc(yte, ref.predict_proba(Xte)[:, 1]), abs=0.01)
