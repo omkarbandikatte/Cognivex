@@ -26,6 +26,43 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+
+  postgres:
+    # Production runs PostgreSQL; the main job uses SQLite for speed. SQLite ignores VARCHAR
+    # lengths and integer ranges, which hid a real bug (a 25-char status in a VARCHAR(20)).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: cognivex
+          POSTGRES_PASSWORD: ci-only-not-secret
+          POSTGRES_DB: cognivex
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cognivex" --health-interval 5s --health-retries 20
+    env:
+      COGNIVEX_DATABASE_URL: postgresql+psycopg://cognivex:ci-only-not-secret@localhost:5432/cognivex
+      COGNIVEX_TEST_DATABASE_URL: postgresql+psycopg://cognivex:ci-only-not-secret@localhost:5432/cognivex_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install exact environment from uv.lock
+        run: uv sync --locked --all-groups
+      - name: Create the test database
+        run: PGPASSWORD=ci-only-not-secret psql -h localhost -U cognivex -c "CREATE DATABASE cognivex_test"
+      - name: Migrations round trip and drift check
+        working-directory: apps/api
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: API test suite on PostgreSQL
+        run: uv run pytest apps/api
   dependency-audit:
     # Known-vulnerability scan of every locked package (OSV/PyPI advisories). Runs separately so
     # a newly published advisory is visible on its own instead of hiding in test output.
