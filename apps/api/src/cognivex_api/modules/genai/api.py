@@ -89,7 +89,7 @@ def extract_ticket(
     _guard(session, principal, _budget(request))
     prompt = TICKET_EXTRACTION.render(
         schema=json.dumps(service.TicketExtraction.model_json_schema()),
-        ticket=wrap_untrusted(body.text),
+        ticket=wrap_untrusted(truncate_text(body.text, 2000)),  # same budget as summarise
     )
     try:
         out, results = gw.structured(

@@ -6,7 +6,8 @@ isolated in-memory database. `app` is the default instance for `uvicorn cognivex
 
 import logging
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from cognivex_api import models  # noqa: F401  (registers tables)
@@ -15,12 +16,14 @@ from cognivex_api.core.db import entra_token_provider, make_engine, make_session
 from cognivex_api.core.logging import configure_logging, request_context_middleware
 from cognivex_api.core.model_store import ModelStore
 from cognivex_api.core.observability import Metrics
+from cognivex_api.core.torch_runtime import configure_torch
 from cognivex_api.modules.agents.api import router as agents_router
 from cognivex_api.modules.audio.api import router as audio_router
 from cognivex_api.modules.audit import service as audit_service
 from cognivex_api.modules.features.api import router as features_router
 from cognivex_api.modules.genai.api import router as genai_router
 from cognivex_api.modules.genai.service import build_gateway
+from cognivex_api.modules.genai.tokens import ContextOverflowError
 from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
 from cognivex_api.modules.llm.api import router as llm_router
@@ -42,6 +45,7 @@ log = logging.getLogger(__name__)
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    configure_torch()
     engine = make_engine(
         settings.database_url, entra_token_provider() if settings.db_entra_auth else None
     )
@@ -101,6 +105,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         security_router,
     ):
         app.include_router(router)
+
+    @app.exception_handler(ContextOverflowError)
+    def _too_large(request: Request, exc: ContextOverflowError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=413)
+
     return app
 
 

@@ -32,6 +32,10 @@ def segment_customers(session: Session, tenant_id: int, as_of: date, k: int = 4)
     dominating the distance. Silhouette in [-1, 1] measures how well-separated the clusters are.
     """
     f = customer_features(session, tenant_id, as_of)
+    # Customers with no orders yet at `as_of` have no recency (NaN) and nothing to segment by.
+    f = f[f["frequency"] > 0].copy()
+    if len(f) < k:
+        raise ValueError(f"only {len(f)} customers have orders by {as_of}; need at least k={k}")
     cols = ["recency_days", "frequency", "monetary"]
     X = StandardScaler().fit_transform(np.log1p(f[cols].to_numpy(dtype=float)))
     km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)
@@ -183,7 +187,7 @@ def recommend_products(
             select(Product.id, Product.sku, Product.name, Product.category).where(
                 Product.tenant_id == tenant_id
             )
-        ).tuples()
+        )
     )
     out = []
     for j, score in recs:

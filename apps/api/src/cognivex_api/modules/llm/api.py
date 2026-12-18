@@ -3,7 +3,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from cognivex_api.core.db import SessionDep
+from cognivex_api.core.db import Seed, SessionDep
 from cognivex_api.core.model_store import ModelNotFoundError, ModelStore
 from cognivex_api.core.security import Principal, Role, require_role
 from cognivex_api.modules.audit.service import record
@@ -25,9 +25,10 @@ class PretrainIn(BaseModel):
 class GenerateIn(BaseModel):
     prompt: str = Field(min_length=1, max_length=500)
     max_new_tokens: int = Field(default=40, ge=1, le=200)
-    temperature: float = Field(default=0.8, gt=0.0, le=2.0)
+    # below ~0.05, logits / T overflows to inf and sampling probabilities become NaN (fuzzing)
+    temperature: float = Field(default=0.8, ge=0.05, le=2.0)
     top_k: int = Field(default=20, ge=1, le=500)
-    seed: int = 0
+    seed: Seed = 0
 
 
 @router.post("/pretrain", status_code=status.HTTP_201_CREATED)
