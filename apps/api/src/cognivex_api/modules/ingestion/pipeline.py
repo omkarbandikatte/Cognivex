@@ -55,7 +55,7 @@ class IngestionReport:
 def extract(raw: bytes) -> pd.DataFrame:
     try:
         df = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False, na_values=[""])
-    except (pd.errors.ParserError, UnicodeDecodeError) as exc:
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as exc:
         raise IngestionError(f"could not parse CSV: {exc}") from exc
     df.columns = [str(c).strip().lower() for c in df.columns]
     missing = REQUIRED_COLUMNS - set(df.columns)
@@ -168,13 +168,13 @@ def run_ingestion(session: Session, tenant_id: int, raw: bytes, source: str) -> 
         name: cid
         for name, cid in session.execute(
             select(Customer.name, Customer.id).where(Customer.tenant_id == tenant_id)
-        ).tuples()
+        )
     }
     products = {
         sku: pid
         for sku, pid in session.execute(
             select(Product.sku, Product.id).where(Product.tenant_id == tenant_id)
-        ).tuples()
+        )
     }
     df = transform(extract(raw), report)
     rows = validate(df, report, customers, products)

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from cognivex_api.core.db import SessionDep
+from cognivex_api.core.db import DbId, SessionDep
 from cognivex_api.core.security import Principal, Role, require_role
 from cognivex_api.modules.audit.service import record
 from cognivex_api.modules.ingestion.models import IngestionRun
@@ -40,7 +40,7 @@ async def upload_orders(
 
 @router.get("/runs/{run_id}", response_model=RunOut)
 def get_run(
-    run_id: int,
+    run_id: DbId,
     session: SessionDep,
     principal: Annotated[Principal, Depends(require_role(Role.VIEWER))],
 ) -> RunOut:

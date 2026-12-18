@@ -1,9 +1,10 @@
 import hashlib
 import hmac
+import threading
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from cognivex_api.core.config import DEV_SIGNING_KEY
@@ -44,7 +45,24 @@ def _digest(prev: str, e: AuditEvent) -> str:
     return hmac.new(_key, msg.encode(), hashlib.sha256).hexdigest()
 
 
+# Appending to a hash chain is read-head-then-write: two writers must never read the same head.
+# PostgreSQL: a transaction-scoped advisory lock per tenant serialises writers across processes
+# and replicas, released at commit. Any database: a process lock (covers SQLite in dev/tests).
+_append_lock = threading.Lock()
+_ADVISORY_NAMESPACE = 0x434F47  # "COG": keeps our lock ids apart from other advisory users
+
+
 def record(session: Session, principal: Principal, action: str, resource: str) -> None:
+    with _append_lock:
+        if session.get_bind().dialect.name == "postgresql":
+            session.execute(
+                text("SELECT pg_advisory_xact_lock(:ns, :tenant)"),
+                {"ns": _ADVISORY_NAMESPACE, "tenant": principal.tenant_id},
+            )
+        _append(session, principal, action, resource)
+
+
+def _append(session: Session, principal: Principal, action: str, resource: str) -> None:
     last = session.scalar(
         select(AuditEvent.hash)
         .where(AuditEvent.tenant_id == principal.tenant_id, AuditEvent.hash.is_not(None))

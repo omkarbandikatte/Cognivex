@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from cognivex_api.core.db import SessionDep
+from cognivex_api.core.db import DbId, SessionDep
 from cognivex_api.core.security import Principal, Role, require_role
 from cognivex_api.modules.agents import agent, evaluation, mcp
 from cognivex_api.modules.agents.models import AgentRun, AgentStep
@@ -67,7 +67,7 @@ def create_run(
 
 @router.get("/v1/agents/runs/{run_id}")
 def get_run(
-    run_id: int,
+    run_id: DbId,
     session: SessionDep,
     principal: Annotated[Principal, Depends(require_role(Role.ANALYST))],
 ) -> dict[str, Any]:
@@ -83,7 +83,7 @@ def get_run(
 
 @router.post("/v1/agents/runs/{run_id}/approval")
 def approve(
-    run_id: int,
+    run_id: DbId,
     body: ApprovalIn,
     request: Request,
     session: SessionDep,

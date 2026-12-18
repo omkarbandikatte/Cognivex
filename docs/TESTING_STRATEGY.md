@@ -49,3 +49,15 @@ gates (from Phase 03).
 
 For documentation-only PRs: Markdown lint and an internal link check are run locally; the
 results are reported in the PR.
+
+## 7. Verification beyond the default suite
+
+Run before major releases; results are recorded in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
+
+- **PostgreSQL:** `COGNIVEX_TEST_DATABASE_URL=postgresql+psycopg://… uv run pytest apps/api`
+  (also a CI job). SQLite ignores column lengths and integer ranges.
+- **Order independence:** `uv run --with pytest-randomly pytest -p randomly` with a few seeds.
+- **API fuzzing:** `uvx schemathesis run http://localhost:8000/openapi.json --header "X-API-Key: …"
+  --checks not_a_server_error`. Any 5xx is a bug.
+- **Full stack:** `docker compose up --build`, then the capstone journey over HTTP. This catches
+  Linux/ARM-only problems that macOS tests miss.

@@ -64,3 +64,6 @@ wandb/
 site/
 *.db
 *.db-journal
+
+# Schemathesis fuzzing cache
+.schemathesis/

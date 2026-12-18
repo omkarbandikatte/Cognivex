@@ -4,7 +4,20 @@ Read this first at the start of every session, together with CLAUDE.md (local),
 [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md), [KNOWLEDGE_GAPS.md](KNOWLEDGE_GAPS.md) and
 `private/learning/` (`ASSESSMENT_DETAIL.md`, `GAPS_DETAIL.md`).
 
-## Last session: 2026-12-14 → 2026-12-17 — Build mode: Phases 01–16 built
+## Last session: 2026-12-17 → 2026-12-18 — Full-project verification
+
+Branch `test/full-project-verification`. Details are in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
+
+- Tested: fresh clone, SQLite and PostgreSQL suites, random test order, Schemathesis fuzzing
+  (4,323 cases), concurrency, migrations round trip, container, docker compose stack with the
+  capstone journey over HTTP, load test, rate limiting and a git-history secret scan.
+- Fixed 11 product bugs (each with a regression test) and 5 order-dependent tests.
+- Added a CI job that runs migrations and the API suite on PostgreSQL.
+- Not verified: `scripts/tasks.ps1` on Windows (no PowerShell available); Azure is not deployed.
+- New open finding: churn scoring is CPU-bound (p50 ~940 ms at 10 concurrent users in a laptop
+  VM). Batch scoring and caching are recommended but not built.
+
+## Earlier session: 2026-12-14 → 2026-12-17 — Build mode: Phases 01–16 built
 
 At the learner's request, every phase was **built ahead of study** ("create the entire project ...
 I will learn it later"). Each phase has its own branch, Conventional Commits without AI

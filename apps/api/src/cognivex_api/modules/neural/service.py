@@ -60,7 +60,7 @@ def train_demand_lstm(
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # guards against exploding gradients
             opt.step()
-        losses.append(float(loss))
+        losses.append(loss.item())
 
     model.eval()
     with torch.no_grad():

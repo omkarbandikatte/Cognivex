@@ -17,6 +17,10 @@ NON_INFERIORITY = 0.01  # the challenger may be at most 0.01 AUC worse (CI lower
 MIN_AUC = 0.6
 
 
+class MissingTrainingWindowError(ValueError):
+    """The serving model's metadata cannot anchor a drift comparison."""
+
+
 def _auc(y: np.ndarray[Any, Any], s: np.ndarray[Any, Any]) -> float:
     return float(roc_auc_score(y, s))
 
@@ -77,7 +81,13 @@ def drift_report(
 ) -> dict[str, Any]:
     """Compare live features at `as_of` with the features at the end of training."""
     stored = store.load(tenant_id, churn.MODEL_NAME, version)
-    ref_date = date.fromisoformat(stored.meta["train_window"][1])
+    window = stored.meta.get("train_window")
+    if not window:  # e.g. an artifact saved outside the training pipeline
+        raise MissingTrainingWindowError(
+            f"model {stored.meta.get('version', version)} has no recorded training window; "
+            "retrain it through the API so drift has a reference"
+        )
+    ref_date = date.fromisoformat(window[1])
     with span("drift.features"):
         ref, cur = (
             customer_features(session, tenant_id, ref_date),

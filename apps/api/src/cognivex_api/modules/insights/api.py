@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from cognivex_api.core.db import SessionDep
+from cognivex_api.core.db import DbId, SessionDep
 from cognivex_api.core.security import Principal, Role, require_role
 from cognivex_api.modules.audit.service import record
 from cognivex_api.modules.insights.service import revenue_trend
@@ -126,7 +126,7 @@ def churn_scores(
     record(session, principal, "insights.churn.scores.read", "churn-scores")
     return ChurnScoresOut(
         model_version=stored.meta["version"],
-        algorithm=stored.meta["algorithm"],
+        algorithm=stored.meta.get("algorithm", "unknown"),  # descriptive only; never crash on it
         as_of=when,
         customers=[
             ChurnScore.model_validate(r)
@@ -142,7 +142,10 @@ def segments(
     as_of: Annotated[date | None, Query()] = None,
     k: Annotated[int, Query(ge=2, le=6)] = 4,
 ) -> dict[str, Any]:
-    return analytics.segment_customers(session, principal.tenant_id, as_of or date.today(), k)
+    try:
+        return analytics.segment_customers(session, principal.tenant_id, as_of or date.today(), k)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
 @router.get("/anomalies/daily-revenue")
@@ -168,7 +171,7 @@ def revenue_forecast(
 
 @router.get("/recommendations/{customer_id}")
 def recommendations(
-    customer_id: int,
+    customer_id: DbId,
     session: SessionDep,
     principal: Analyst,
     k: Annotated[int, Query(ge=1, le=20)] = 5,

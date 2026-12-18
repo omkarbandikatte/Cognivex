@@ -1,3 +1,5 @@
+from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -5,8 +7,10 @@ from fastapi.testclient import TestClient
 from sklearn.dummy import DummyClassifier
 from sqlalchemy.exc import IntegrityError
 
+from cognivex_api.core.model_store import ModelStore
 from cognivex_api.modules.features.service import FEATURE_COLUMNS
 from cognivex_api.modules.insights import churn
+from cognivex_api.modules.mlops import churn_ops
 from cognivex_api.modules.mlops.models import ModelVersion
 from cognivex_api.modules.warehouse.seed import SeededTenant
 
@@ -31,10 +35,18 @@ def versions(client: TestClient, tenants: dict[str, SeededTenant]) -> dict[str, 
     tid = tenants["helio"].tenant_id
     weak = churn._pipeline(DummyClassifier(strategy="prior"))  # constant scores: AUC 0.5
     with state.session_factory() as s:
-        data = churn.build_snapshots(s, tid, churn._snapshot_dates(s, tid)[:3])
+        dates = churn._snapshot_dates(s, tid)[:3]
+        data = churn.build_snapshots(s, tid, dates)
     weak.fit(data[FEATURE_COLUMNS + churn.CATEGORICAL], data["churned"])
     store = state.model_store
-    v3 = store.save(tenants["helio"].tenant_id, "churn", weak, {"metrics": {"roc_auc": 0.5}})
+    # Record the window it was fit on, as real training does: with no promoted version, drift
+    # falls back to the latest artifact, and in random test order that can be this one.
+    meta = {
+        "algorithm": "dummy_prior",
+        "metrics": {"roc_auc": 0.5},
+        "train_window": [str(dates[0]), str(dates[-1])],
+    }
+    v3 = store.save(tenants["helio"].tenant_id, "churn", weak, meta)
     return {"v1": v1, "v2": v2, "weak": v3}
 
 
@@ -145,6 +157,9 @@ def test_metrics_endpoint(
 ) -> None:
     client.get("/health")
     client.get("/v1/insights/churn/scores", headers=_h(tenants, "analyst"))
+    # Hit the promote route itself (403 for an analyst is enough), so the template assertion
+    # below does not depend on the registry test having run first.
+    client.post(f"{R}/churn/{versions['v1']}/promote", json={}, headers=_h(tenants, "analyst"))
     text = client.get("/metrics", headers=_h(tenants, "admin")).text
     assert 'cognivex_http_requests_total{route="/health",method="GET",status="200"}' in text
     assert 'route="/v1/mlops/registry/{name}/{version}/promote"' in text  # templates, not raw ids
@@ -167,3 +182,17 @@ def test_onnx_export(client: TestClient, tenants: dict[str, SeededTenant]) -> No
     for b in ("batch_1", "batch_32"):
         assert out[b]["max_abs_diff"] < 1e-4 and out[b]["same_argmax"]
         assert out[b]["onnxruntime"]["p50_ms"] > 0
+
+
+def test_drift_without_training_window_is_a_clear_error(
+    client: TestClient, tenants: dict[str, SeededTenant], tmp_path: Path
+) -> None:
+    # A private store: saving into the shared one would change what other tests serve.
+    store = ModelStore(tmp_path)
+    tid = tenants["helio"].tenant_id
+    store.save(tid, "churn", DummyClassifier(), {"metrics": {}})  # no train_window recorded
+    state: Any = client.app.state  # type: ignore[attr-defined]
+    with state.session_factory() as s, pytest.raises(churn_ops.MissingTrainingWindowError):
+        churn_ops.drift_report(store, s, tid, None, date(2025, 12, 1))
+    # the endpoint maps this error to 409 (see mlops/api.py), never a 500
+    assert issubclass(churn_ops.MissingTrainingWindowError, ValueError)

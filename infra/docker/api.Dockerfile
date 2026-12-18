@@ -10,6 +10,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 COPY packages/cognivex_ml/pyproject.toml packages/cognivex_ml/pyproject.toml
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
+# 1) Third-party dependencies only: this layer depends on the lockfile alone, so code changes
+#    reuse it instead of reinstalling ~1 GB of wheels.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --no-install-workspace --package cognivex-api --extra azure
+# 2) Our own packages.
 COPY packages/cognivex_ml/src packages/cognivex_ml/src
 COPY apps/api/src apps/api/src
 RUN --mount=type=cache,target=/root/.cache/uv \

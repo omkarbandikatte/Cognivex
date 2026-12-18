@@ -7,7 +7,8 @@ One `Engine` per process holds the connection pool. Each request gets its own `S
 from collections.abc import Callable, Iterator
 from typing import Annotated, Any
 
-from fastapi import Depends, Request
+from fastapi import Depends, Path, Request
+from pydantic import Field
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -71,3 +72,10 @@ def get_session(request: Request) -> Iterator[Session]:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+# Primary keys are 32-bit INTEGER on PostgreSQL. Bounding path ids here turns an out-of-range id
+# into a 422 instead of a driver overflow (500). Found by API fuzzing with id 2**63.
+DbId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+# numpy and torch seeds must fit in 32 bits.
+Seed = Annotated[int, Field(ge=0, le=2**32 - 1)]

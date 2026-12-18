@@ -69,6 +69,7 @@ nav:
       - Roadmap: DEVELOPMENT_ROADMAP.md
       - Security: SECURITY.md
       - Testing strategy: TESTING_STRATEGY.md
+      - Verification report: VERIFICATION_REPORT.md
       - Azure deployment: AZURE_DEPLOYMENT.md
       - Git workflow: GIT_WORKFLOW.md
   - Curriculum:

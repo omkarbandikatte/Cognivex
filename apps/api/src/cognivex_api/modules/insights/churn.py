@@ -96,7 +96,9 @@ def train_churn(session: Session, tenant_id: int) -> tuple[Pipeline, dict[str, A
         raise ValueError("both classes are needed in train and test windows")
     X_cols = FEATURE_COLUMNS + CATEGORICAL
     candidates = {
-        "logistic_regression": LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced"),
+        "logistic_regression": LogisticRegression(
+            alpha=1.0, max_iter=2000, class_weight="balanced"
+        ),
         "hist_gradient_boosting": HistGradientBoostingClassifier(
             max_depth=3, learning_rate=0.05, max_iter=200, random_state=0
         ),

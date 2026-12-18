@@ -4,7 +4,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field, field_validator
 
-from cognivex_api.core.db import SessionDep
+from cognivex_api.core.db import Seed, SessionDep
 from cognivex_api.core.model_store import ModelNotFoundError, ModelStore
 from cognivex_api.core.security import Principal, Role, require_role
 from cognivex_api.modules.audit.service import record
@@ -54,7 +54,7 @@ class SimulateIn(BaseModel):
 
 
 class InventoryTrainIn(BaseModel):
-    seed: int = 0
+    seed: Seed = 0
     q_episodes: int = Field(default=3000, ge=100, le=20_000)
     dqn_steps: int = Field(default=30_000, ge=1000, le=200_000)
     ppo_iterations: int = Field(default=150, ge=5, le=1000)

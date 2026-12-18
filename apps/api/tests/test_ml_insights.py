@@ -47,7 +47,16 @@ def test_churn_scores_rank_inactive_customers_first(
     body = client.get(
         f"{BASE}/churn/scores", params={"as_of": "2025-10-01", "top": 40}, headers=h
     ).json()
-    assert body["model_version"] == trained["version"]
+    # The registry decides what serves (Phase 13): a version promoted to production by another
+    # test keeps serving even after newer training. Only with no production version does the
+    # latest trained model serve. (Found by running the suite in random order.)
+    registry = client.get(
+        "/v1/mlops/registry",
+        params={"name": "churn"},
+        headers={"X-API-Key": tenants["helio"].keys["analyst"]},
+    ).json()
+    production = [v["version"] for v in registry if v["stage"] == "production"]
+    assert body["model_version"] == (production[0] if production else trained["version"])
     probs = [c["churn_probability"] for c in body["customers"]]
     assert probs == sorted(probs, reverse=True)
     top, bottom = body["customers"][:5], body["customers"][-5:]

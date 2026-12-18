@@ -139,6 +139,8 @@ def churn_drift(
         )
     except ModelNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except churn_ops.MissingTrainingWindowError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 @router.post("/v1/mlops/vision/export", status_code=status.HTTP_201_CREATED)
