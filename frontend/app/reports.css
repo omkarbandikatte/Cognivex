@@ -1,0 +1,63 @@
+﻿header nav a,header nav a:hover{background:none;color:inherit;padding:0;border-radius:0;height:100%;font-size:14px;border-bottom:2px solid transparent}
+header nav a[aria-current],header nav a:hover{color:var(--blue);border-color:var(--blue)}
+.reports{padding-bottom:32px;font-variant-numeric:tabular-nums}
+.reports h1{margin-top:4px}
+.reports .heading{margin-bottom:18px}
+.reports .heading small{font-weight:600;letter-spacing:.02em}
+.reports .importLink,.print{background:white;border:1px solid var(--border);color:#324059;border-radius:9px}
+.reports .importLink:hover,.print:hover{border-color:#9dafff;color:var(--blue)}
+.print{height:40px;padding:0 16px}
+.reports .toolbar,.sectionTitle,.products>div,.summary a,.reportLoading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toolbar{margin-bottom:20px;flex-wrap:wrap}
+.toolbar p{margin:0}
+.sectionTitle{margin:28px 0 12px}
+.reports .card .symbol{display:grid;place-items:center;width:29px;height:29px;font:600 17px "Segoe UI",sans-serif;margin:0;border-radius:8px;color:#365be7;background:#edf1ff}
+.reports .card:nth-child(2) .symbol{color:#0a8469;background:#e5f8f3}
+.reports .card:nth-child(3) .symbol{color:#8351d8;background:#f3edff}
+.reports div.card:hover{border-color:var(--border)}
+.reports .card>b{overflow-wrap:anywhere;letter-spacing:-.04em;font-size:clamp(20px,2.2vw,32px)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;margin-bottom:24px}
+.summary a{display:grid;grid-template-columns:1fr auto;height:auto;padding:14px 20px;background:none;color:var(--muted)}
+.summary a:hover{background:#f6f8ff;color:var(--blue)}
+.summary strong{grid-row:2;font-size:23px;color:#171e32;font-weight:600}
+.summary a span:last-child{grid-area:1/2;font-size:18px}
+.reports .records a{display:inline-flex;background:none;color:var(--blue);padding:0;height:auto}
+.records a:hover{text-decoration:underline}
+.records tbody tr:hover{background:#f8faff}
+.records tfoot td{font-weight:600;background:#f6f8fc}
+.flat{background:#f0f2f6;color:#59647a}
+.setup{margin:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:36px}
+.setup h2{margin-bottom:14px}
+.setup small{display:block;margin-bottom:10px}
+.setup .primary{display:inline-flex;margin-top:20px}
+.setup>div+div{border-left:1px solid var(--border);padding-left:36px}
+.setup p{line-height:1.65}
+.notice{margin:0 0 18px}
+.products>div{font-size:13px;margin-top:15px;padding-top:13px;border-top:1px solid var(--border)}
+.products strong,.products small{display:block;overflow-wrap:anywhere}
+.products small{margin-top:4px;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:clamp(2px,.35vw,6px);height:220px;margin:32px 0 26px;background:repeating-linear-gradient(to bottom,#e9ecf3 0 1px,transparent 1px 25%);border-bottom:1px solid var(--border)}
+.bars button{height:100%;flex:1;position:relative;display:flex;align-items:flex-end}
+.bars button span{width:100%;background:#a8b8ff;border-radius:4px 4px 0 0}
+.bars button[aria-pressed=true] span,.bars button:hover span{background:var(--blue)}
+.bars small{position:absolute;bottom:-22px;font-size:11px;left:50%;transform:translateX(-50%)}
+@media(max-width:750px){
+.summary{grid-template-columns:1fr 1fr}.summary a{padding:10px}
+.setup{display:block;padding:22px}.setup>div+div{border:0;border-top:1px solid var(--border);padding:18px 0 0;margin-top:22px}
+.reports .heading{align-items:flex-start;gap:12px}
+.reports .actions{flex-wrap:wrap}
+.reports .actions label{min-width:0}
+.reports .records>div{flex-wrap:wrap}
+.reports .records td,.reports .records th{padding:13px}
+}
+@media print{
+header,.actions,.reports .importLink,.summary,.sectionTitle{display:none!important}
+body{background:white;print-color-adjust:exact}
+.wrap{width:100%}.reports .cards{display:grid;grid-template-columns:repeat(3,1fr)}
+.reports .charts{display:grid;grid-template-columns:repeat(3,1fr)}
+.reports .records{overflow:visible}
+.reports .records td,.reports .records th{padding:6px;font-size:11px}
+.reports .panel{break-inside:avoid;box-shadow:none}
+.reports .records{break-inside:auto}
+.reports tr{break-inside:avoid}
+}

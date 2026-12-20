@@ -1,0 +1,1103 @@
+[
+  {
+    "path": "/health",
+    "method": "GET",
+    "role": "public",
+    "fields": []
+  },
+  {
+    "path": "/ready",
+    "method": "GET",
+    "role": "public",
+    "fields": []
+  },
+  {
+    "path": "/v1/insights/revenue-trend",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "start",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "end",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      }
+    ]
+  },
+  {
+    "path": "/v1/insights/churn/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/insights/churn/scores",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "as_of",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "top",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 500,
+        "minimum": 1,
+        "default": 20
+      }
+    ]
+  },
+  {
+    "path": "/v1/insights/segments",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "as_of",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "k",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 6,
+        "minimum": 2,
+        "default": 4
+      }
+    ]
+  },
+  {
+    "path": "/v1/insights/anomalies/daily-revenue",
+    "method": "GET",
+    "role": "analyst",
+    "fields": []
+  },
+  {
+    "path": "/v1/insights/forecast",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "horizon",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 12,
+        "minimum": 1,
+        "default": 6
+      }
+    ]
+  },
+  {
+    "path": "/v1/insights/recommendations/{customer_id}",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "customer_id",
+        "location": "path",
+        "required": true,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 1
+      },
+      {
+        "name": "k",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 20,
+        "minimum": 1,
+        "default": 5
+      }
+    ]
+  },
+  {
+    "path": "/v1/ingestion/orders",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "file",
+        "location": "file",
+        "required": true,
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream"
+      }
+    ]
+  },
+  {
+    "path": "/v1/ingestion/runs/{run_id}",
+    "method": "GET",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "run_id",
+        "location": "path",
+        "required": true,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/features/customers",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "as_of",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      }
+    ]
+  },
+  {
+    "path": "/v1/neural/demand/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/neural/demand/forecast",
+    "method": "GET",
+    "role": "analyst",
+    "fields": []
+  },
+  {
+    "path": "/v1/neural/anomalous-orders",
+    "method": "GET",
+    "role": "analyst",
+    "fields": []
+  },
+  {
+    "path": "/v1/text/tickets/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/text/tickets/analyse",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "subject",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 1
+      },
+      {
+        "name": "body",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 10000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/text/tickets",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "subject",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 1
+      },
+      {
+        "name": "body",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 10000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/text/topics",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "k",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 10,
+        "minimum": 2,
+        "default": 4
+      }
+    ]
+  },
+  {
+    "path": "/v1/llm/pretrain",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "steps",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 5000.0,
+        "minimum": 10.0,
+        "default": 400
+      }
+    ]
+  },
+  {
+    "path": "/v1/llm/generate",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "prompt",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 1
+      },
+      {
+        "name": "max_new_tokens",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "default": 40
+      },
+      {
+        "name": "temperature",
+        "location": "body",
+        "required": false,
+        "type": "number",
+        "maximum": 2.0,
+        "minimum": 0.05,
+        "default": 0.8
+      },
+      {
+        "name": "top_k",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 500.0,
+        "minimum": 1.0,
+        "default": 20
+      },
+      {
+        "name": "seed",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 4294967295.0,
+        "minimum": 0.0,
+        "default": 0
+      }
+    ]
+  },
+  {
+    "path": "/v1/genai/summarise",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "text",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 20000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/genai/extract-ticket",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "text",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 20000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/genai/ask",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "question",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 2000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/genai/summarise/stream",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "text",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 20000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/genai/usage",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/rag/library",
+    "method": "GET",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "document_id",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 1
+      },
+      {
+        "name": "offset",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "title",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "maxLength": 200,
+        "default": ""
+      }
+    ]
+  },
+  {
+    "path": "/v1/rag/documents",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "title",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+      },
+      {
+        "name": "markdown",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 200000,
+        "minLength": 1
+      },
+      {
+        "name": "min_role",
+        "location": "body",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "viewer",
+          "analyst",
+          "admin"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/v1/rag/search",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "question",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 1
+      },
+      {
+        "name": "k",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 10.0,
+        "minimum": 1.0,
+        "default": 4
+      },
+      {
+        "name": "mode",
+        "location": "body",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "bm25",
+          "dense",
+          "hybrid"
+        ],
+        "default": "hybrid"
+      }
+    ]
+  },
+  {
+    "path": "/v1/rag/answer",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "question",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 1
+      },
+      {
+        "name": "k",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 10.0,
+        "minimum": 1.0,
+        "default": 4
+      },
+      {
+        "name": "mode",
+        "location": "body",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "bm25",
+          "dense",
+          "hybrid"
+        ],
+        "default": "hybrid"
+      }
+    ]
+  },
+  {
+    "path": "/v1/rag/eval",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/vision/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "n_train",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 5000.0,
+        "minimum": 200.0,
+        "default": 1200
+      },
+      {
+        "name": "epochs",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "default": 30
+      },
+      {
+        "name": "source_epochs",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "default": 25
+      }
+    ]
+  },
+  {
+    "path": "/v1/vision/inspect",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "file",
+        "location": "file",
+        "required": true,
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream",
+        "description": "PNG/JPEG/BMP of a bearing face"
+      }
+    ]
+  },
+  {
+    "path": "/v1/vision/ocr",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "file",
+        "location": "file",
+        "required": true,
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream",
+        "description": "image of a printed serial label"
+      }
+    ]
+  },
+  {
+    "path": "/v1/audio/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "n_speakers",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 200.0,
+        "minimum": 4.0,
+        "default": 40
+      },
+      {
+        "name": "epochs",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "default": 15
+      },
+      {
+        "name": "eval_reps",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 10.0,
+        "minimum": 1.0,
+        "default": 3
+      }
+    ]
+  },
+  {
+    "path": "/v1/audio/transcribe",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "recogniser",
+        "location": "query",
+        "required": false,
+        "enum": [
+          "dtw",
+          "cnn"
+        ],
+        "type": "string",
+        "default": "dtw"
+      },
+      {
+        "name": "file",
+        "location": "file",
+        "required": true,
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream",
+        "description": "16-bit PCM WAV, <= 60 s"
+      }
+    ]
+  },
+  {
+    "path": "/v1/audio/synthesize",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "text",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/agents/runs",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "goal",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 3
+      }
+    ]
+  },
+  {
+    "path": "/v1/agents/runs/{run_id}",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "run_id",
+        "location": "path",
+        "required": true,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/agents/runs/{run_id}/approval",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "run_id",
+        "location": "path",
+        "required": true,
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": 1
+      },
+      {
+        "name": "approved",
+        "location": "body",
+        "required": true,
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "path": "/v1/agents/eval",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/mcp",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "request",
+        "location": "rpc",
+        "required": true,
+        "type": "object"
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/experiments",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "name",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+      },
+      {
+        "name": "arms",
+        "location": "body",
+        "required": true,
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "maxItems": 10,
+        "minItems": 2
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/experiments/{name}/assign",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/experiments/{name}/reward",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "arm",
+        "location": "body",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "reward",
+        "location": "body",
+        "required": true,
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/experiments/{name}",
+    "method": "GET",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/bandits/simulate",
+    "method": "POST",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "probs",
+        "location": "body",
+        "required": true,
+        "items": {
+          "type": "number"
+        },
+        "type": "array",
+        "maxItems": 10,
+        "minItems": 2
+      },
+      {
+        "name": "horizon",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 20000.0,
+        "minimum": 10.0,
+        "default": 2000
+      },
+      {
+        "name": "runs",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 20.0,
+        "minimum": 1.0,
+        "default": 5
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/inventory/train",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "seed",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 4294967295.0,
+        "minimum": 0.0,
+        "default": 0
+      },
+      {
+        "name": "q_episodes",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 20000.0,
+        "minimum": 100.0,
+        "default": 3000
+      },
+      {
+        "name": "dqn_steps",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 200000.0,
+        "minimum": 1000.0,
+        "default": 30000
+      },
+      {
+        "name": "ppo_iterations",
+        "location": "body",
+        "required": false,
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 5.0,
+        "default": 150
+      }
+    ]
+  },
+  {
+    "path": "/v1/rl/inventory/recommend",
+    "method": "GET",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "stock",
+        "location": "query",
+        "required": true,
+        "type": "integer",
+        "maximum": 20,
+        "minimum": 0
+      },
+      {
+        "name": "method",
+        "location": "query",
+        "required": false,
+        "enum": [
+          "optimal",
+          "s_S",
+          "q_learning",
+          "dqn",
+          "ppo"
+        ],
+        "type": "string",
+        "default": "ppo"
+      }
+    ]
+  },
+  {
+    "path": "/metrics",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/mlops/registry",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "maxLength": 64
+      }
+    ]
+  },
+  {
+    "path": "/v1/mlops/registry/{name}/rollback",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "path": "/v1/mlops/registry/{name}/{version}",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "path": "/v1/mlops/registry/{name}/{version}/promote",
+    "method": "POST",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "name",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "stage",
+        "location": "body",
+        "required": false,
+        "type": "string",
+        "default": "production"
+      }
+    ]
+  },
+  {
+    "path": "/v1/mlops/churn/drift",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "as_of",
+        "location": "query",
+        "required": false,
+        "type": "string",
+        "format": "date"
+      }
+    ]
+  },
+  {
+    "path": "/v1/mlops/vision/export",
+    "method": "POST",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/security/scan",
+    "method": "POST",
+    "role": "viewer",
+    "fields": [
+      {
+        "name": "text",
+        "location": "body",
+        "required": true,
+        "type": "string",
+        "maxLength": 20000,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "/v1/security/injection/eval",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/security/audit",
+    "method": "GET",
+    "role": "admin",
+    "fields": [
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 500,
+        "minimum": 1,
+        "default": 50
+      }
+    ]
+  },
+  {
+    "path": "/v1/security/audit/verify",
+    "method": "GET",
+    "role": "admin",
+    "fields": []
+  },
+  {
+    "path": "/v1/security/fairness/churn",
+    "method": "GET",
+    "role": "analyst",
+    "fields": [
+      {
+        "name": "threshold",
+        "location": "query",
+        "required": false,
+        "type": "number",
+        "exclusiveMaximum": 1,
+        "exclusiveMinimum": 0,
+        "default": 0.5
+      }
+    ]
+  },
+  {
+    "path": "/v1/security/robustness/vision",
+    "method": "POST",
+    "role": "admin",
+    "fields": []
+  }
+]

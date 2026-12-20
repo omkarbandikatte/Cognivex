@@ -31,8 +31,8 @@ class TokenBucketLimiter:
 
     def allow(self, key: str) -> tuple[bool, float]:
         """-> (allowed, seconds until the next token if refused)."""
-        now = self.clock()
         with self._lock:
+            now = self.clock()
             tokens, last = self._state.get(key, (self.burst, now))
             tokens = min(self.burst, tokens + (now - last) * self.rate)
             if tokens >= 1:

@@ -26,7 +26,7 @@ docs-serve:     ## Preview the study site at http://127.0.0.1:8001 (the API uses
 	uv run --group docs mkdocs serve -a 127.0.0.1:8001
 
 migrate:        ## Apply database migrations (uses COGNIVEX_DATABASE_URL)
-	cd apps/api && uv run alembic upgrade head
+	uv run alembic -c apps/api/alembic.ini upgrade head
 
 seed:           ## Load deterministic demo tenants; prints API keys once
 	uv run cognivex seed

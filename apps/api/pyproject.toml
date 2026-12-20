@@ -5,7 +5,9 @@ description = "Cognivex FastAPI application (modular monolith)"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.13",
+    "argon2-cffi>=25.1.0",
     "cognivex-ml",
+    "email-validator>=2.4.0",
     "fastapi>=0.115",
     "joblib>=1.4",
     "onnx>=1.17",
@@ -15,6 +17,7 @@ dependencies = [
     "pillow>=10",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.4",
+    "pyjwt>=2.15.1",
     "python-multipart>=0.0.9",
     "scikit-learn>=1.5",
     "sqlalchemy>=2.0",

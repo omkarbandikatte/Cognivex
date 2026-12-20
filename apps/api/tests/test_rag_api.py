@@ -70,3 +70,30 @@ def test_eval_reports_all_modes(client: TestClient, tenants: dict[str, SeededTen
     assert ev["hybrid"]["recall_at_k"] >= ev["bm25"]["recall_at_k"]
     assert ev["hybrid"]["recall_at_k"] >= 0.9
     assert client.get("/v1/rag/eval", headers=_h(tenants, "analyst")).status_code == 403
+
+
+def test_library_access(client: TestClient, tenants: dict[str, SeededTenant]) -> None:
+    path = "/v1/rag/library"
+    doc = {"title": "Private handbook", "markdown": "Staff instructions", "min_role": "analyst"}
+    created = client.post("/v1/rag/documents", json=doc, headers=_h(tenants, "admin"))
+    assert created.status_code == 201
+    ref = {"document_id": created.json()["id"]}
+    for role, slug, visible in [
+        ("admin", "helio", True),
+        ("analyst", "helio", True),
+        ("viewer", "helio", False),
+        ("admin", "orbit", False),
+    ]:
+        headers = _h(tenants, role, slug)
+        rows = client.get(path, params={"title": "private handbook"}, headers=headers).json()[
+            "documents"
+        ]
+        assert bool(rows) == visible
+        response = client.get(path, params=ref, headers=headers)
+        assert response.status_code == (200 if visible else 404)
+        if visible:
+            assert response.json()["content"] == doc["markdown"]
+    doc["markdown"] = "   "
+    assert (
+        client.post("/v1/rag/documents", json=doc, headers=_h(tenants, "admin")).status_code == 422
+    )

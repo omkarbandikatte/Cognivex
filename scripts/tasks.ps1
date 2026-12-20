@@ -44,8 +44,7 @@ switch ($Task) {
     "docs"       { Invoke-Step uv @("run", "--group", "docs", "mkdocs", "build") }
     "docs-serve" { Invoke-Step uv @("run", "--group", "docs", "mkdocs", "serve", "-a", "127.0.0.1:8001") }
     "migrate" {
-        Push-Location apps/api
-        try { Invoke-Step uv @("run", "alembic", "upgrade", "head") } finally { Pop-Location }
+        Invoke-Step uv @("run", "alembic", "-c", "apps/api/alembic.ini", "upgrade", "head")
     }
     "seed"        { Invoke-Step uv @("run", "cognivex", "seed") }
     "stream-demo" { Invoke-Step uv @("run", "cognivex", "stream-demo") }

@@ -1,7 +1,8 @@
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select
 
 from cognivex_api.core.db import SessionDep
 from cognivex_api.core.security import Principal, Role, require_role
@@ -10,6 +11,7 @@ from cognivex_api.modules.genai import service as genai
 from cognivex_api.modules.genai.gateway import AllProvidersFailedError, Gateway
 from cognivex_api.modules.rag import service
 from cognivex_api.modules.rag.index import HybridIndex
+from cognivex_api.modules.rag.models import KBDocument
 
 router = APIRouter(prefix="/v1/rag", tags=["rag"])
 
@@ -30,6 +32,44 @@ class DocumentIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     markdown: str = Field(min_length=1, max_length=200_000)
     min_role: Role = Role.VIEWER
+
+    @field_validator("title", "markdown")
+    @classmethod
+    def require_text(cls, value: str) -> str:
+        if not value.strip() or "\x00" in value:
+            raise ValueError("Provide non-empty text")
+        return value
+
+
+@router.get("/library")
+def library(
+    session: SessionDep,
+    principal: Annotated[Principal, Depends(require_role(Role.VIEWER))],
+    document_id: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    title: Annotated[str, Query(max_length=200)] = "",
+) -> dict[str, Any]:
+    scope = (
+        KBDocument.tenant_id == principal.tenant_id,
+        KBDocument.min_role.in_([r.value for r in Role if r.rank <= principal.role.rank]),
+    )
+    if document_id is not None:
+        doc = session.scalar(select(KBDocument).where(*scope, KBDocument.id == document_id))
+        if doc is None:
+            raise HTTPException(404, "Document not found")
+        return {"title": doc.title, "content": doc.content, "min_role": doc.min_role}
+
+    query = select(
+        KBDocument.id, KBDocument.title, KBDocument.min_role, KBDocument.created_at
+    ).where(*scope)
+    if title.strip():
+        query = query.where(KBDocument.title.icontains(title.strip(), autoescape=True))
+    rows = (
+        session.execute(query.order_by(KBDocument.id.desc()).offset(offset).limit(11))
+        .mappings()
+        .all()
+    )
+    return {"documents": [dict(row) for row in rows[:10]], "has_more": len(rows) > 10}
 
 
 class QueryIn(BaseModel):

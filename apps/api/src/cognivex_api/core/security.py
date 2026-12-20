@@ -1,4 +1,4 @@
-"""API-key authentication and role-based access control (RBAC).
+"""JWT and API-key authentication and role-based access control (RBAC).
 
 * Keys are random 32-byte tokens shown once at creation. Only the SHA-256 hash is stored, so a
   database leak doesn't reveal usable keys. A fast hash is fine here (unlike passwords) because
@@ -10,15 +10,19 @@
 import enum
 import hashlib
 import hmac
+import math
 import secrets
+import time
 from dataclasses import dataclass
 from typing import Annotated
 
+import jwt
 from fastapi import Depends, HTTPException, Request, Security, status
-from fastapi.security import APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 
 from cognivex_api.core.db import SessionDep
+from cognivex_api.modules.security.ratelimit import TokenBucketLimiter
 
 KEY_PREFIX = "cvx_"
 
@@ -57,27 +61,64 @@ _UNAUTHORIZED = HTTPException(
 )
 
 
-def get_principal(
-    request: Request, session: SessionDep, raw_key: Annotated[str | None, Security(_api_key_header)]
-) -> Principal:
-    from cognivex_api.modules.identity.models import ApiKey
+bearer = HTTPBearer(auto_error=False)
 
-    if not raw_key or not raw_key.startswith(KEY_PREFIX):
-        raise _UNAUTHORIZED
-    digest = hash_api_key(raw_key)
-    row = session.scalar(select(ApiKey).where(ApiKey.key_hash == digest, ApiKey.active))
-    # compare_digest: constant-time comparison avoids timing side channels.
-    if row is None or not hmac.compare_digest(row.key_hash, digest):
-        raise _UNAUTHORIZED
+
+def throttle(limiter: "TokenBucketLimiter", bucket: str) -> None:
+    ok, wait = limiter.allow(bucket)
+    if not ok:
+        raise HTTPException(
+            429, "Too many requests", headers={"Retry-After": str(max(1, math.ceil(wait)))}
+        )
+
+
+def get_principal(
+    request: Request,
+    session: SessionDep,
+    raw_key: Annotated[str | None, Security(_api_key_header)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
+) -> Principal:
+    from cognivex_api.modules.identity.models import ApiKey, LoginSession
+
+    if credentials or request.headers.get("authorization"):
+        invalid = HTTPException(
+            401, "Session expired or invalid", headers={"WWW-Authenticate": "Bearer"}
+        )
+        if not credentials or raw_key:
+            raise invalid
+        try:
+            claims = jwt.decode(
+                credentials.credentials,
+                request.app.state.jwt_key,
+                algorithms=["HS256"],
+                issuer="cognivex",
+                audience="cognivex-api",
+                options={"require": ["exp", "iat", "jti", "sub"]},
+            )
+        except jwt.InvalidTokenError:
+            raise invalid from None
+        row = session.scalar(
+            select(ApiKey)
+            .join(LoginSession, LoginSession.account_id == ApiKey.id)
+            .where(
+                LoginSession.id == claims["jti"],
+                LoginSession.expires > int(time.time()),
+                ApiKey.active,
+            )
+        )
+        if not row or str(row.id) != claims["sub"]:
+            raise invalid
+        request.state.session_id = claims["jti"]
+    else:
+        if not raw_key or not raw_key.startswith(KEY_PREFIX):
+            raise _UNAUTHORIZED
+        digest = hash_api_key(raw_key)
+        row = session.scalar(select(ApiKey).where(ApiKey.key_hash == digest, ApiKey.active))
+        if row is None or not hmac.compare_digest(row.key_hash, digest):
+            raise _UNAUTHORIZED
     limiter = getattr(request.app.state, "rate_limiter", None)
     if limiter is not None:  # after authentication: limits are per key, not per IP
-        ok, wait = limiter.allow(f"key:{row.id}")
-        if not ok:
-            raise HTTPException(
-                status.HTTP_429_TOO_MANY_REQUESTS,
-                "rate limit exceeded",
-                headers={"Retry-After": str(max(1, round(wait)))},
-            )
+        throttle(limiter, f"key:{row.id}")
     return Principal(tenant_id=row.tenant_id, key_id=row.id, role=Role(row.role))
 
 

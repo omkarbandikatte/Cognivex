@@ -4,9 +4,13 @@
 isolated in-memory database. `app` is the default instance for `uvicorn cognivex_api.main:app`.
 """
 
+import hmac
 import logging
+import secrets
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
@@ -24,8 +28,10 @@ from cognivex_api.modules.features.api import router as features_router
 from cognivex_api.modules.genai.api import router as genai_router
 from cognivex_api.modules.genai.service import build_gateway
 from cognivex_api.modules.genai.tokens import ContextOverflowError
+from cognivex_api.modules.identity.api import router as identity_router
 from cognivex_api.modules.ingestion.api import router as ingestion_router
 from cognivex_api.modules.insights.api import router as insights_router
+from cognivex_api.modules.insights.reporting import router as reporting_router
 from cognivex_api.modules.llm.api import router as llm_router
 from cognivex_api.modules.mlops.api import router as mlops_router
 from cognivex_api.modules.neural.api import router as neural_router
@@ -57,6 +63,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     key = settings.signing_key()  # raises in prod without a real secret: fail closed at startup
     if key == DEV_SIGNING_KEY:
         logging.getLogger("cognivex").warning("using the public development signing key")
+    app.state.jwt_key = (
+        secrets.token_bytes(32)
+        if key == DEV_SIGNING_KEY
+        else hmac.digest(key, b"cognivex.jwt.v1", "sha256")
+    )
+    app.state.auth_limit = TokenBucketLimiter(per_minute=6, burst=8)
+    app.state.auth_global = TokenBucketLimiter(per_minute=120, burst=30)
     audit_service.configure(key)
     app.state.model_store = ModelStore(settings.model_dir, signing_key=key)
     app.state.rate_limiter = (
@@ -89,7 +102,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ready"}
 
     for router in (
+        identity_router,
         insights_router,
+        reporting_router,
         ingestion_router,
         features_router,
         neural_router,
@@ -109,6 +124,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(ContextOverflowError)
     def _too_large(request: Request, exc: ContextOverflowError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=413)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(request: Request, exc: RequestValidationError) -> Response:
+        if request.url.path.startswith("/v1/auth/"):
+            return JSONResponse(
+                status_code=422,
+                content={"detail": [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]},
+            )
+        return await request_validation_exception_handler(request, exc)
 
     return app
 
