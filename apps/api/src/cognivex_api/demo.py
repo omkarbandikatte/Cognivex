@@ -675,9 +675,10 @@ def main(quick: bool = True, out: str | None = None) -> int:
     """Entry point for `cognivex demo`: isolated temp app, full journey, Markdown report."""
     try:
         from fastapi.testclient import TestClient
-    except ImportError:  # httpx is a dev dependency
+    except ImportError:
         print("The demo needs the dev dependencies: run `uv sync --all-groups` first.")
         return 2
+
     import logging
 
     from cognivex_api.core.config import Settings
@@ -685,29 +686,49 @@ def main(quick: bool = True, out: str | None = None) -> int:
     from cognivex_api.main import create_app
     from cognivex_api.modules.warehouse.seed import seed_demo
 
+    previous_logging_level = logging.root.manager.disable
     logging.disable(logging.WARNING)
-    with tempfile.TemporaryDirectory(prefix="cognivex-demo-") as tmp:
-        settings = Settings(
-            env="local",
-            log_json=False,
-            rate_limit_per_minute=0,
-            database_url=f"sqlite:///{os.path.join(tmp, 'demo.db')}",
-            model_dir=os.path.join(tmp, "models"),
-        )
-        app = create_app(settings)
-        Base.metadata.create_all(app.state.engine)
-        with app.state.session_factory() as session:
-            tenants = {t.slug: t for t in seed_demo(session)}
-            session.commit()
-        keys = {slug: dict(t.keys) for slug, t in tenants.items()}
-        start = time.perf_counter()
-        with TestClient(app) as client:
-            steps = run(Journey(client, keys), quick=quick)
-        LAST_RUN[:] = steps
-        text = report(steps, time.perf_counter() - start)
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="cognivex-demo-") as tmp:
+            settings = Settings(
+                env="local",
+                log_json=False,
+                rate_limit_per_minute=0,
+                database_url=f"sqlite:///{os.path.join(tmp, 'demo.db')}",
+                model_dir=os.path.join(tmp, "models"),
+            )
+
+            app = create_app(settings)
+
+            try:
+                Base.metadata.create_all(app.state.engine)
+
+                with app.state.session_factory() as session:
+                    tenants = {t.slug: t for t in seed_demo(session)}
+                    session.commit()
+
+                keys = {slug: dict(t.keys) for slug, t in tenants.items()}
+
+                start = time.perf_counter()
+
+                with TestClient(app) as client:
+                    steps = run(Journey(client, keys), quick=quick)
+
+                LAST_RUN[:] = steps
+                text = report(steps, time.perf_counter() - start)
+
+            finally:
+                app.state.engine.dispose()
+
+    finally:
+        logging.disable(previous_logging_level)
+
     print(text)
+
     if out:
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"Report written to {out}")
+
     return 0 if all(s.ok for s in steps) else 1
